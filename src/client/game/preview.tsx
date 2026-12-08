@@ -1,24 +1,19 @@
-import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Resolution } from '../../shared/types';
+import { CascadeScene } from './CascadeScene';
 import './preview.css';
 
-function BeamPreview() {
-  const [position, setPosition] = useState(40);
-  const tilt = position * 0.18;
-  return (
-    <main>
-      <h1>Tipping Point</h1>
-      <label htmlFor="position">Slide the weight until the beam is level.</label>
-      <div className="rig" aria-hidden="true">
-        <div className="beam" style={{ transform: `rotate(${tilt}deg)` }}>
-          <span className="weight" style={{ left: `${50 + position * 0.45}%` }} />
-        </div>
-      </div>
-      <input id="position" type="range" min="-100" max="100" value={position}
-        onChange={event => setPosition(Number(event.target.value))} />
-      <output htmlFor="position">{position === 0 ? 'Level!' : `${Math.abs(tilt).toFixed(1)}° ${position < 0 ? 'left' : 'right'}`}</output>
-    </main>
-  );
-}
+// Example Thresholds: 0%, 20%, 40%, 60%, 80%, 100%.
+const example: Resolution = {
+  day: 1, players: 6, joined: 6, tipped: true,
+  steps: Array.from({ length: 6 }, (_, index) => ({ step: index + 1, joined: index + 1 })),
+  thresholdHistogram: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+};
 
-createRoot(document.getElementById('root')!).render(<BeamPreview />);
+createRoot(document.getElementById('root')!).render(
+  <main>
+    <h1>Light the lanterns</h1>
+    <p>Example Cascade · Six players chose when to join.</p>
+    <CascadeScene resolution={example} mine={null} />
+  </main>
+);

@@ -1,52 +1,58 @@
-export type Block = {
-  id: string;
-  weight: number;
-};
-
-export type Puzzle = {
+export type Goal = {
   day: number;
   dateISO: string;
-  tray: Block[];
-  beamLength: number;
-  tipLimitDeg: number;
+  title: string;
+  flavor: string;
+  tipBarPct: number;
 };
 
-export type Placement = {
-  blockId: string;
-  /** Normalized distance from the fulcrum, from -1 (left) to 1 (right). */
-  pos: number;
+export type CascadeStep = {
+  step: number;
+  /** Cumulative Joiners after this wave. */
+  joined: number;
 };
 
-export type Result = {
-  tiltDeg: number;
+export type Resolution = {
+  day: number;
+  players: number;
+  joined: number;
   tipped: boolean;
-  score: number;
-  shareText: string;
+  steps: CascadeStep[];
+  /** Eleven buckets for Thresholds from 0 through 100. */
+  thresholdHistogram: number[];
 };
 
-export type UserStats = { streak: number; best: number; played: number };
-export type CommunityStats = {
-  finishers: number;
-  meanTiltDeg: number;
-  histogram: number[];
+export type MyOutcome = {
+  threshold: number;
+  joined: boolean;
+  joinStep: number | null;
+  delta: number;
 };
+
+export type UserStats = { streak: number; points: number; played: number };
 
 export type InitResponse = {
-  puzzle: Puzzle;
+  today: Goal;
+  myThreshold: number | null;
+  commitments: number;
+  resetAtISO: string;
+  yesterday: { goal: Goal; resolution: Resolution; mine: MyOutcome | null } | null;
   username: string | null;
-  played: boolean;
-  myResult?: Result;
   stats: UserStats;
-  community: CommunityStats;
 };
 
-export type SubmitRequest = { day: number; placements: Placement[] };
-export type SubmitResponse = { result: Result; stats: UserStats; community: CommunityStats };
-export type CommunityResponse = CommunityStats;
+export type CommitRequest = {
+  day: number;
+  /** A whole percentage from 0 through 100. */
+  threshold: number;
+};
+
+export type CommitResponse = { commitments: number };
 export type ShareRequest = { day: number };
 export type ShareResponse = { commentId: string };
 
-export type GameSceneProps = {
-  puzzle: Puzzle;
-  onSubmit: (placements: Placement[]) => void | Promise<void>;
+export type CascadeSceneProps = {
+  resolution: Resolution;
+  mine: MyOutcome | null;
+  onDone?: () => void;
 };
