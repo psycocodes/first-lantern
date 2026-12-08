@@ -1,0 +1,32 @@
+/* Warm paper and ink: one identity across the inline post and the expanded game. */
+:root {
+  --paper: #f6efdd;
+  --paper-deep: #ece1c6;
+  --ink: #292b23;
+  --ink-soft: #5b5a4b;
+  --moss: #334c3b;
+  --ember: #b5532a;
+  --line: #d6c8a5;
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.4 var(--sans); overflow: hidden; }
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+p { margin: 0; }
+
+.tp-btn { padding: .7rem 1.4rem; border: 0; border-radius: 2rem; background: var(--moss); color: #fff; font: 600 1rem var(--sans); cursor: pointer; min-height: 44px; }
+.tp-btn:disabled { opacity: .55; cursor: default; }
+.tp-btn.ghost { background: transparent; color: var(--moss); box-shadow: inset 0 0 0 2px var(--moss); }
+:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+
+.tp-kicker { font: 600 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.tp-muted { color: var(--ink-soft); font-size: .9rem; }
+.tp-error { color: var(--ember); }
+.tp-tipped { color: var(--moss); }
+.tp-fizzled { color: var(--ember); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
