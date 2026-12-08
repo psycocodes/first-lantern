@@ -1,62 +1,160 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CascadeSceneProps, Goal } from '../../shared/types';
+import { score } from './rendering/choreography';
 import { Harbor } from './Harbor';
 import './cascade.css';
 
 export function goalDate(iso: string) {
-  return new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(
+    new Date(iso)
+  );
 }
-
 export function StageTitle({ label, goal }: { label: string; goal: Goal }) {
-  return <div className="tp-scene-title"><span>{label} / {goalDate(goal.dateISO)}</span><h1>{goal.title}</h1></div>;
+  return (
+    <div className="tp-scene-title">
+      <span>
+        {label} / {goalDate(goal.dateISO)}
+      </span>
+      <h1>{goal.title}</h1>
+    </div>
+  );
 }
 
 type ReplayProps = CascadeSceneProps & { goal?: Goal };
 export function CascadeScene(props: ReplayProps) {
   return <Replay key={props.resolution.day} {...props} />;
 }
-
 function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
-  const { steps, players, townsfolk } = resolution;
-  const [wave, setWave] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const done = useRef(onDone);
+  const beats = useMemo(() => score(resolution), [resolution]);
+  const [index, setIndex] = useState(0),
+    [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hidden, setHidden] = useState(document.hidden);
+  const remaining = useRef({ index: -1, ms: 0 });
   const notified = useRef(false);
-  useEffect(() => { done.current = onDone; }, [onDone]);
+  const last = beats.length - 1;
+  const beat = beats[reduced ? last : Math.min(index, last)]!;
+  const final = beat.kind === 'final';
+  const { players, townsfolk, tipBarPct } = resolution;
+  const target = Math.ceil((players * tipBarPct) / 100);
+  const personal = !!mine?.joined && mine.joinStep === beat.step && beat.kind === 'wave';
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReduced(media.matches);
+    const visibility = () => setHidden(document.hidden);
     media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      media.removeEventListener('change', update);
+      document.removeEventListener('visibilitychange', visibility);
+    };
   }, []);
-  const finished = reduced || wave > steps.length || !steps.length;
-  const step = steps[wave-1];
-  const joined = finished ? resolution.joined : step?.joined ?? 0;
   useEffect(() => {
-    if (finished) {
-      if (!notified.current) { notified.current = true; done.current?.(); }
+    if (final) {
+      if (!notified.current) {
+        notified.current = true;
+        onDone?.();
+      }
       return;
     }
-    if (paused) return;
-    const timer = window.setTimeout(() => setWave(w => w+1), wave === steps.length ? 630 : Math.max(280, 530-wave*35));
-    return () => clearTimeout(timer);
-  }, [finished, paused, wave, steps.length]);
-  function replay() {
-    if (!finished) { setPaused(!paused); return; }
-    setWave(0); setPaused(false); notified.current=false;
+    if (paused || hidden) return;
+    if (remaining.current.index !== index) remaining.current = { index, ms: beat.ms };
+    const began = performance.now();
+    const timer = window.setTimeout(() => setIndex((i) => Math.min(last, i + 1)), remaining.current.ms);
+    return () => {
+      clearTimeout(timer);
+      remaining.current.ms = Math.max(0, remaining.current.ms - (performance.now() - began));
+    };
+  }, [beat, final, index, last, paused, hidden, onDone]);
+  const crossed = resolution.tipped && beat.joined >= target && players > 0;
+  const label = final
+    ? resolution.tipped
+      ? 'Tipped'
+      : 'Fizzled'
+    : beat.kind === 'hold'
+    ? 'At the tipping point'
+    : beat.kind === 'wave'
+    ? `Wave ${beat.step}`
+    : 'Before the first wave';
+  function restart() {
+    remaining.current.index = -1;
+    notified.current = false;
+    setPaused(false);
+    setIndex(0);
   }
-  return <section className="tp-scene" aria-label="Cascade replay">
-    <div className="tp-illustration">
-      <Harbor joined={joined} players={players} paused={paused} />
-      {goal && <StageTitle label="Last night's goal" goal={goal}/>}
-    </div>
-    <div className="tp-scene-strip">
-      <span className="tp-lamp" aria-hidden="true"/>
-      <span aria-live="polite"><b>{finished ? resolution.tipped ? 'Tipped' : 'Fizzled' : step ? `Wave ${step.step}` : 'At Reset'}</b> · {joined}/{players} joined{mine?.joinStep === step?.step && mine?.joined && ' · your wave'}</span>
-      {!reduced && steps.length > 0 && <button className="tp-text-button" onClick={replay}>{finished ? 'Replay Cascade' : paused ? 'Resume' : 'Pause'}</button>}
-    </div>
-    {reduced && <ol className="tp-wave-list" aria-label="Waves">{steps.map(s=><li key={s.step}>Wave {s.step} · {s.joined} joined</li>)}</ol>}
-    <span className="tp-sr">{townsfolk} Townsfolk and {players-townsfolk} real {players-townsfolk===1?'player':'players'}.</span>
-  </section>;
+  return (
+    <section className="tp-scene coast-replay" aria-label="Cascade replay">
+      <div className="tp-illustration">
+        <Harbor
+          goal={goal}
+          mode={final ? 'final' : 'replay'}
+          joined={beat.joined}
+          players={players}
+          tipped={crossed}
+          personal={personal}
+          paused={paused || reduced || hidden}
+        />
+        {goal && <StageTitle label="Last night's goal" goal={goal} />}
+        <span className="coast-tide" aria-label={`Goal target: ${target} of ${players}`}>
+          Tip mark · {target}/{players}
+        </span>
+        {final && mine?.pivotal && <strong className="coast-stamp">You tipped it</strong>}
+      </div>
+      <div className="tp-scene-strip">
+        <span className="tp-lamp" aria-hidden="true" />
+        <span aria-live="polite">
+          <b>{label}</b> · {beat.joined}/{players} joined{personal ? ' · Your lantern' : ''}
+        </span>
+        {!reduced && (
+          <div className="coast-controls">
+            {final ? (
+              <button className="tp-text-button" onClick={restart}>
+                Replay Cascade
+              </button>
+            ) : (
+              <>
+                <button className="tp-text-button" onClick={() => setPaused((p) => !p)}>
+                  {paused ? 'Resume' : 'Pause'}
+                </button>
+                <button
+                  className="tp-text-button"
+                  onClick={() => {
+                    setPaused(false);
+                    setIndex(last);
+                  }}
+                >
+                  Skip
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="coast-ledger">
+        <span>
+          {townsfolk} Townsfolk · {players - townsfolk} real{' '}
+          {players - townsfolk === 1 ? 'player' : 'players'}
+        </span>
+        {final && mine && (
+          <b>
+            {mine.joined ? `Joined in wave ${mine.joinStep}` : 'Held out'} · {mine.delta > 0 ? '+' : ''}
+            {mine.delta} pts
+          </b>
+        )}
+      </div>
+      {reduced && (
+        <ol className="tp-wave-list" aria-label="Waves">
+          {resolution.steps.length ? (
+            resolution.steps.map((s) => (
+              <li key={s.step}>
+                Wave {s.step} · {s.joined} joined{mine?.joinStep === s.step ? ' · your wave' : ''}
+              </li>
+            ))
+          ) : (
+            <li>No one joined.</li>
+          )}
+        </ol>
+      )}
+    </section>
+  );
 }

@@ -24,7 +24,7 @@ function WavePrint({ resolution }: { resolution: Resolution }) {
 
 export function Game() {
   const { data, setData, error, retry } = useInit();
-  const [view,setView] = useState<'today'|'yesterday'>('today');
+  const [view,setView] = useState<'entry'|'today'|'yesterday'>('entry');
   const [pick,setPick] = useState<number|null>(null);
   const [sent,setSent] = useState<CommitResponse|null>(null);
   const [busy,setBusy] = useState(false);
@@ -39,7 +39,7 @@ export function Game() {
   const townsfolk = data.townsfolk ?? yesterday?.resolution.townsfolk ?? 40;
   const others = townsfolk + commitments - (myThreshold === null ? 0 : 1);
   const waitFor = Math.ceil(others*value/100);
-  const history = view==='yesterday' && yesterday;
+  const history = (view==='yesterday' || (view==='entry' && myThreshold===null)) && yesterday;
   const stats = sent?.stats ?? data.stats;
   const shareDay = history ? (history.mine ? history.goal.day : null) : myThreshold !== null ? today.day : null;
   function choose(next: number) { setPick(Math.max(0, Math.min(100,next)));setNote('');setView('today'); }
@@ -70,16 +70,18 @@ export function Game() {
       </nav>
       {history ? <CascadeScene resolution={history.resolution} mine={history.mine} goal={history.goal}/> :
         <section aria-label="Today’s goal" className="tp-scene">
-          <div className="tp-illustration"><Harbor players={others+1} joined={showingForecast ? forecast.forecast.joined : waitFor} threshold={value} onPick={busy ? undefined : choose}/>
+          <div className="tp-illustration"><Harbor goal={today} mode={showingForecast ? 'forecast' : 'preview'}
+              players={showingForecast ? forecast.forecast.players : others+1}
+              tipped={!!showingForecast && forecast.forecast.tipped} joined={showingForecast ? forecast.forecast.joined : 0} threshold={value} onPick={busy ? undefined : choose}/>
             <StageTitle label="Today's goal" goal={today}/></div>
           <div className="tp-scene-strip"><span className="tp-lamp" aria-hidden="true"/>
             <span>{showingForecast ? <><b>Forecast · {forecast.forecast.tipped?'Tipped':'Fizzled'}</b> · {forecast.forecast.joined}/{forecast.forecast.players} would join</> :
               <><b>Your signal</b> · Tap the harbor to move your flag</>}</span>
             <small className="tp-cap">Goal tips at {today.tipBarPct}%</small></div>
         </section>}
-      {!history ? <div className="tp-console">
+      <div className="tp-console">
         <section className="tp-choice">
-          <div className="tp-choice-head"><div><p className="tp-label">Your threshold</p><h2>When do you join?</h2></div>
+          <div className="tp-choice-head"><div><p className="tp-label">{history ? `Today · ${today.title}` : 'Your threshold'}</p><h2>When do you join?</h2></div>
             <output htmlFor="threshold">{value}<em>%</em></output></div>
           <div className="tp-rail" style={{'--position':`${value}%`} as React.CSSProperties}>
             <div className="tp-rail-ticks" aria-hidden="true">{Array.from({length:11},(_,i)=><i key={i} className={i*10<=value?'on':''}/>)}</div>
@@ -93,11 +95,7 @@ export function Game() {
           <button className="tp-primary" disabled={busy || value===myThreshold} onClick={commit}>
             {busy?'Sending…':value===myThreshold?`Committed at ${value}%`:myThreshold===null?`Commit at ${value}%  →`:`Change to ${value}%  →`}</button>
         </section>
-      </div> : <div className="tp-result">
-        <div><p className="tp-label">Final count</p><h2>{history.resolution.joined} of {history.resolution.players} joined</h2>
-          <p>{history.resolution.townsfolk} Townsfolk · {Math.ceil(history.resolution.players*history.goal.tipBarPct/100)} needed to tip.</p>
-          {history.mine && <p>{history.mine.joined?`You joined in wave ${history.mine.joinStep}.`:'You held out.'} {history.mine.delta>0?'+':''}{history.mine.delta} pts{history.mine.pivotal?' · You tipped it!':''}</p>}</div>
-        <button className="tp-primary" onClick={()=>setView('today')}>Play today →</button></div>}
+      </div>
       {yesterday && !history && <button className="tp-recap" onClick={()=>{setView('yesterday');setNote('');}}>
         <WavePrint resolution={yesterday.resolution}/><span><small>LAST NIGHT · {yesterday.resolution.tipped?'TIPPED':'FIZZLED'}</small><b>{yesterday.goal.title}</b></span>
         <strong>Replay ▸</strong></button>}
