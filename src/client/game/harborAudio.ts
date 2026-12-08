@@ -72,8 +72,16 @@ export async function toggleSound() {
     next = new Audio();
     ctx = next;
     const gain = next.createGain();
-    gain.gain.value = 0.52;
-    gain.connect(next.destination);
+    gain.gain.value = 0.42;
+    // A gentle ceiling keeps layered personal/Wave accents from getting sharp.
+    const ceiling = next.createDynamicsCompressor();
+    ceiling.threshold.value = -12;
+    ceiling.knee.value = 12;
+    ceiling.ratio.value = 4;
+    ceiling.attack.value = 0.003;
+    ceiling.release.value = 0.18;
+    gain.connect(ceiling);
+    ceiling.connect(next.destination);
     master = gain;
     await next.resume();
     if (next !== ctx) return;
@@ -189,30 +197,37 @@ export function navigateTo(history: boolean) {
   strike(history ? 587.33 : 392, 0, 0.12, 0.075, 'wood');
   strike(history ? 392 : 587.33, 0.062, 0.18, 0.062, 'glass');
 }
+// The same three-note lantern signature returns when the whole Crowd tips.
 export function saved() {
-  strike(196, 0, 0.1, 0.13, 'wood');
-  strike(493.88, 0.055, 0.26, 0.095, 'glass');
-  strike(587.33, 0.14, 0.34, 0.09, 'glass');
+  strike(196, 0, 0.08, 0.1, 'wood');
+  strike(392, 0.035, 0.22, 0.10, 'glass');
+  strike(493.88, 0.13, 0.25, 0.09, 'glass');
+  strike(587.33, 0.29, 0.42, 0.085, 'bell');
 }
 export function wave(step: number, personal: boolean, material: string) {
   const hz = scale[Math.min(8, Math.max(0, step - 1))]!;
   const instrument = material === 'bell' || material === 'clock' ? 'bell' : 'glass';
   strike(hz / 2, 0, 0.11, 0.1, 'wood', 'replay');
-  strike(hz, 0.03, 0.28 + 0.035 * Math.min(step, 7), 0.105, instrument, 'replay');
-  if (step >= 3) strike(hz * 1.5, 0.11, 0.28, 0.048, 'glass', 'replay');
+  strike(hz, 0.025, 0.22 + 0.025 * Math.min(step, 7), 0.105, instrument, 'replay');
+  // A light offbeat answer adds momentum without another background loop.
+  if (step >= 3) strike(hz * 2, 0.145, 0.16, 0.035, 'glass', 'replay');
   if (personal) {
-    strike(659.25, 0.065, 0.27, 0.085, 'glass', 'replay');
-    strike(783.99, 0.17, 0.31, 0.075, 'glass', 'replay');
+    strike(783.99, 0.045, 0.21, 0.065, 'glass', 'replay');
+    strike(987.77, 0.14, 0.24, 0.055, 'glass', 'replay');
+    strike(1174.66, 0.30, 0.36, 0.045, 'glass', 'replay');
   }
 }
 export function finale(tipped: boolean) {
   if (tipped) {
-    strike(293.66, 0, 0.96, 0.14, 'bell', 'replay');
-    strike(392, 0.12, 0.85, 0.11, 'bell', 'replay');
-    strike(493.88, 0.24, 0.8, 0.083, 'glass', 'replay');
-    strike(587.33, 0.38, 1.18, 0.09, 'bell', 'replay');
+    strike(196, 0, 0.72, 0.10, 'bell', 'replay');
+    strike(392, 0, 0.48, 0.105, 'glass', 'replay');
+    strike(493.88, 0.095, 0.52, 0.09, 'glass', 'replay');
+    strike(587.33, 0.255, 0.62, 0.08, 'bell', 'replay');
+    strike(783.99, 0.45, 0.85, 0.075, 'glass', 'replay');
+    strike(392, 0.45, 0.8, 0.065, 'bell', 'replay');
   } else {
-    strike(392, 0, 0.31, 0.078, 'wood', 'replay');
-    strike(293.66, 0.18, 0.54, 0.085, 'glass', 'replay');
+    strike(392, 0, 0.28, 0.075, 'wood', 'replay');
+    strike(329.63, 0.16, 0.34, 0.06, 'glass', 'replay');
+    strike(293.66, 0.37, 0.62, 0.065, 'glass', 'replay');
   }
 }

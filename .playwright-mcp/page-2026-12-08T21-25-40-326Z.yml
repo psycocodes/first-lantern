@@ -1,0 +1,11 @@
+- main [ref=f1e3]:
+  - generic [ref=f1e4]:
+    - generic [ref=f1e5]: Tipping Point
+    - generic [ref=f1e7]: DAY 012
+  - generic [ref=f1e8]:
+    - generic:
+      - generic: Today's goal / Dec 09
+      - heading "Light the lanterns on the hill" [level=1]
+  - generic [ref=f1e10]:
+    - paragraph [ref=f1e11]: 17 committed · cautious crowd
+    - button "Set your threshold →" [ref=f1e12] [cursor=pointer]

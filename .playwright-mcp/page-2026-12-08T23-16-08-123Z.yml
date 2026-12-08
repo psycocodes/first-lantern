@@ -1,0 +1,36 @@
+- main [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]: First Lantern
+    - generic [ref=e7]: Day 012
+    - generic [ref=e8]:
+      - combobox "Harbor lighting" [ref=e10] [cursor=pointer]:
+        - option "Local sky" [selected]
+        - option "Daytime"
+        - option "Sunset"
+        - option "Nighttime"
+      - button "Sound off" [ref=e11] [cursor=pointer]
+  - navigation "Game day" [ref=e12]:
+    - button "Today’s call" [ref=e13] [cursor=pointer]
+    - button "Last night" [pressed] [ref=e14] [cursor=pointer]
+    - generic [ref=e15]: Reset in 7h 1m
+  - region "Cascade replay" [ref=e16]:
+    - generic [ref=e17]:
+      - generic:
+        - generic: Last night's goal / Dec 08
+        - heading "Light the lanterns on the hill" [level=1]
+      - 'generic "Goal target: 21 of 41"': Tip mark · 21/41
+    - generic [ref=e19]:
+      - strong: Tipped!You tipped it
+      - generic [ref=e32]:
+        - generic [ref=e34]: Tipped · 41/41 joined
+        - button "Replay Cascade" [ref=e36] [cursor=pointer]
+      - paragraph [ref=e37]:
+        - generic [ref=e38]: Your lantern tipped the balance.
+        - strong [ref=e39]: +25 pts
+      - generic [ref=e40]: 40 Townsfolk · 1 real player
+  - button "Set today’s threshold →" [ref=e42] [cursor=pointer]
+  - generic [ref=e43]:
+    - generic [ref=e44]: 40 townsfolk · split crowd
+    - generic [ref=e45]: 3d streak / 35 pts
+    - button "Post result comment" [ref=e46] [cursor=pointer]
+  - status [ref=e47]

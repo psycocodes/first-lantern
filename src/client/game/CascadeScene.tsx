@@ -22,14 +22,16 @@ export function StageTitle({ label, goal }: { label: string; goal: Goal }) {
   );
 }
 
-type ReplayProps = CascadeSceneProps & { goal?: Goal };
+type ReplayProps = CascadeSceneProps & { goal?: Goal; previewBeat?: 'start' | 'wave' | 'hold' | 'final' | undefined };
 export function CascadeScene(props: ReplayProps) {
   return <Replay key={props.resolution.day} {...props} />;
 }
-function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
+function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
   const beats = useMemo(() => score(resolution), [resolution]);
-  const [index, setIndex] = useState(0),
-    [paused, setPaused] = useState(false);
+  const [index, setIndex] = useState(() => previewBeat === 'final' ? beats.length - 1 :
+    previewBeat === 'hold' ? Math.max(0, beats.findIndex(b => b.kind === 'hold')) :
+    previewBeat === 'wave' ? Math.max(0, beats.findIndex(b => b.kind === 'wave' && b.step === 3)) : 0),
+    [paused, setPaused] = useState(previewBeat === 'wave' || previewBeat === 'hold');
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [hidden, setHidden] = useState(document.hidden);
   const remaining = useRef({ index: -1, ms: 0 });
@@ -108,6 +110,8 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
         <span className="coast-tide" aria-label={`Goal target: ${target} of ${players}`}>
           Tip mark · {target}/{players}
         </span>
+      </div>
+      <div className="coast-outcome" data-finished={final}>
         {final && (
           <strong className={resolution.tipped ? 'coast-stamp is-tip' : 'coast-stamp is-fizzle'}>
             <i aria-hidden="true" />
@@ -115,7 +119,6 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
             {mine?.pivotal && <small>You tipped it</small>}
           </strong>
         )}
-      </div>
       <div className="archive-waves" aria-hidden="true">
         {resolution.steps.map((s) => (
           <i
@@ -157,17 +160,16 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
           </div>
         )}
       </div>
+      {final && mine && <p className="coast-personal">
+        <span>{mine.pivotal ? 'Your lantern tipped the balance.' : mine.joined ? `You joined in Wave ${mine.joinStep}.` : 'You held out.'}</span>
+        <strong>{mine.delta > 0 ? '+' : ''}{mine.delta} pts</strong>
+      </p>}
       <div className="coast-ledger">
         <span>
           {townsfolk} Townsfolk · {players - townsfolk} real{' '}
           {players - townsfolk === 1 ? 'player' : 'players'}
         </span>
-        {final && mine && (
-          <b>
-            {mine.joined ? `Joined in wave ${mine.joinStep}` : 'Held out'} · {mine.delta > 0 ? '+' : ''}
-            {mine.delta} pts
-          </b>
-        )}
+
       </div>
       {reduced && (
         <ol className="tp-wave-list" aria-label="Waves">
@@ -182,6 +184,7 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
           )}
         </ol>
       )}
+      </div>
     </section>
   );
 }

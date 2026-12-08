@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { api, mockScenario } from '../api';
 import { CascadeScene, StageTitle } from '../game/CascadeScene';
 import { Harbor } from '../game/Harbor';
 import { useCountdown, useInit } from '../useInit';
 import type { CommitResponse } from '../../shared/types';
 import { TownControls } from '../game/TownControls';
+import { previewBeat, resultScenario } from '../mockStates';
 import { Brand } from '../game/Brand';
 import { detent, saved, navigateTo } from '../game/harborAudio';
 import './game.css';
@@ -12,7 +13,7 @@ import '../game/playful.css';
 
 export function Game() {
   const { data, setData, error, retry } = useInit();
-  const [view, setView] = useState<'entry' | 'today' | 'yesterday'>('entry');
+  const [view, setView] = useState<'entry' | 'today' | 'yesterday'>(resultScenario(mockScenario) ? 'yesterday' : mockScenario && mockScenario !== 'first' ? 'today' : 'entry');
   const [pick, setPick] = useState<number | null>(null);
   const [sent, setSent] = useState<CommitResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -110,9 +111,10 @@ export function Game() {
             Last night
           </button>
         )}
+        <span className="tp-reset">Reset in {countdown}</span>
       </nav>
       {history ? (
-        <CascadeScene resolution={history.resolution} mine={history.mine} goal={history.goal} />
+        <CascadeScene resolution={history.resolution} mine={history.mine} goal={history.goal} previewBeat={previewBeat(mockScenario)} />
       ) : (
         <section aria-label="Today’s goal" className="tp-scene">
           <div className="tp-illustration">
@@ -143,7 +145,7 @@ export function Game() {
           </div>
         </section>
       )}
-      {view === 'yesterday' && history ? (
+      {history && (view === 'yesterday' || !!history.mine) ? (
         <button className="tp-primary return-today" onClick={() => switchView(false)}>
           Set today’s threshold →
         </button>
@@ -218,11 +220,7 @@ export function Game() {
           </button>
         )}
       </footer>
-      {note && (
-        <p role="status" className="tp-note">
-          {note}
-        </p>
-      )}
+      <p role="status" className="tp-note">{note}</p>
     </main>
   );
 }

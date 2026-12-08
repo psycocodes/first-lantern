@@ -1,0 +1,42 @@
+- main [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]: Tipping Point
+    - generic [ref=e7]: DAY 012 / RESET IN 7h 1m
+  - generic [ref=e8]:
+    - navigation "Game day" [ref=e9]:
+      - button "Today’s call" [pressed] [ref=e10] [cursor=pointer]
+      - button "Last night" [ref=e11] [cursor=pointer]
+      - generic [ref=e12]: 17 committed
+    - region "Today’s goal" [ref=e13]:
+      - generic [ref=e14]:
+        - generic:
+          - generic: Today's goal / Dec 09
+          - heading "Light the lanterns on the hill" [level=1]
+      - generic [ref=e16]:
+        - generic [ref=e18]: Your signal · Tap the harbor to move your flag
+        - generic [ref=e19]: Goal tips at 50%
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - generic [ref=e23]:
+            - paragraph [ref=e24]: Your threshold
+            - heading "When do you join?" [level=2] [ref=e25]
+          - status [ref=e26]:
+            - text: "50"
+            - emphasis [ref=e27]: "%"
+        - slider "Your threshold" [ref=e29] [cursor=pointer]: "50"
+        - generic [ref=e30]:
+          - generic [ref=e31]: 0 · Go first
+          - generic [ref=e32]: Wait for everyone · 100
+      - generic [ref=e33]:
+        - paragraph [ref=e34]: Make your call
+        - paragraph [ref=e35]: If 19 others join, you’re in.
+        - button "Commit at 50% →" [ref=e36] [cursor=pointer]
+    - button "LAST NIGHT · FIZZLED Raise the barn Replay ▸" [ref=e37] [cursor=pointer]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: LAST NIGHT · FIZZLED
+        - generic [ref=e44]: Raise the barn
+      - strong [ref=e45]: Replay ▸
+  - generic [ref=e46]:
+    - generic [ref=e47]: 20 Townsfolk · cautious crowd
+    - generic [ref=e48]: 3d streak / 25 pts
