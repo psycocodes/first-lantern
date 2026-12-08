@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, mockScenario } from '../api';
 import { CascadeScene, StageTitle } from '../game/CascadeScene';
 import { Harbor } from '../game/Harbor';
@@ -7,6 +7,8 @@ import type { CommitResponse } from '../../shared/types';
 import { TownControls } from '../game/TownControls';
 import { previewBeat, resultScenario } from '../mockStates';
 import { Brand } from '../game/Brand';
+import { HowToPlay } from '../game/HowToPlay';
+import mark from '../game/lantern.svg';
 import { detent, saved, navigateTo } from '../game/harborAudio';
 import './game.css';
 import '../game/playful.css';
@@ -18,6 +20,12 @@ export function Game() {
   const [sent, setSent] = useState<CommitResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [hung, setHung] = useState<{ at: number; key: number } | null>(null);
+  const help = useRef<HTMLDialogElement>(null);
+  const firstVisit = !!data && data.stats.played === 0 && data.myThreshold === null;
+  useEffect(() => {
+    if (firstVisit) help.current?.showModal();
+  }, [firstVisit]);
   const countdown = useCountdown(data?.resetAtISO);
   if (error || !data)
     return (
@@ -59,7 +67,9 @@ export function Game() {
     try {
       const res = await api.commit(today.day, value);
       saved();
-      setNote('Call saved. You can change it until Reset.');
+      navigator.vibrate?.([18, 40, 28]);
+      setHung({ at: value, key: Date.now() });
+      setNote('Lantern hung. You can move it until Reset.');
       setSent(res);
       setData({ ...data!, myThreshold: value, commitments: res.commitments, stats: res.stats });
       setView('today');
@@ -101,7 +111,11 @@ export function Game() {
           Day {String(today.day).padStart(3, '0')} <span>· Reset in {countdown}</span>
         </span>
         <TownControls />
+        <button type="button" className="tp-help-button" aria-label="How to play" onClick={() => help.current?.showModal()}>
+          ?
+        </button>
       </header>
+      <HowToPlay ref={help} />
       <nav className="tp-nav" aria-label="Game day">
         <button aria-pressed={!history} onClick={() => switchView(false)}>
           Today’s call
@@ -128,6 +142,12 @@ export function Game() {
               onPick={busy ? undefined : choose}
             />
             <StageTitle label="Today's goal" goal={today} />
+            {hung && (
+              <strong key={hung.key} className="tp-hung" aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setHung(null)}>
+                <img src={mark} alt="" />
+                Lantern hung · {hung.at}%
+              </strong>
+            )}
           </div>
           <div className="tp-scene-strip">
             <span>
@@ -165,7 +185,10 @@ export function Game() {
             <div className="tp-rail" style={{ '--position': `${value}%` } as React.CSSProperties}>
               <div className="tp-rail-ticks" aria-hidden="true">
                 {Array.from({ length: 11 }, (_, i) => (
-                  <i key={i} className={i * 10 === value ? 'selected' : i * 10 < value ? 'on' : ''} />
+                  <i
+                    key={i}
+                    className={(i * 10 === value ? 'selected' : i * 10 < value ? 'on' : '') + (i * 10 === myThreshold && value !== myThreshold ? ' saved' : '')}
+                  />
                 ))}
               </div>
               <input
@@ -195,14 +218,19 @@ export function Game() {
                   : 'You’d hold out through Reset.'
                 : signalText}
             </p>
-            <button className="tp-primary" disabled={busy || value === myThreshold} onClick={commit}>
+            {myThreshold !== null && value !== myThreshold && (
+              <button className="tp-text-button tp-keep" onClick={() => choose(myThreshold)}>
+                Keep {myThreshold}%
+              </button>
+            )}
+            <button className="tp-primary tp-commit" disabled={busy || value === myThreshold} onClick={commit}>
               {busy
                 ? 'Sending…'
                 : value === myThreshold
-                ? `Committed at ${value}%`
+                ? `Lantern hung at ${value}%`
                 : myThreshold === null
                 ? `Commit at ${value}%  →`
-                : `Change to ${value}%  →`}
+                : `Move from ${myThreshold}% to ${value}%`}
             </button>
           </section>
         </div>

@@ -5,7 +5,7 @@
   font-display: swap;
 }
 :root {
-  --display: 'Pixelify Sans', monospace;
+  --display: 'Lantern Digits', 'Pixelify Sans', monospace;
   --body: var(--display);
   --mono: var(--display);
   --cream: #fff4d6;
@@ -804,4 +804,172 @@ body {
 @media (max-width: 600px) {
   .tp-nav { gap: 16px; align-items: center; }
   .tp-reset { display: block; margin-left: auto; font-size: 11px; color: var(--tp-muted, #bdd0d3); white-space: nowrap; }
+}
+
+/* Baloo 2 carries body copy and every digit; Pixelify stays on headings for the pixel voice. */
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('./fonts/baloo2-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lantern Digits';
+  src: url('./fonts/baloo2-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  unicode-range: U+0030-0039, U+0025;
+}
+:root {
+  --body: 'Baloo 2', system-ui, sans-serif;
+  --mono: 'Baloo 2', system-ui, sans-serif;
+  --baloo-license: url('./fonts/baloo2-OFL.txt');
+}
+.tp-day,
+.tp-foot,
+.tp-ends,
+.tp-scene-strip,
+.coast-ledger { letter-spacing: 0.01em; }
+
+/* Meter: focus ring hugs the rail instead of spilling over the end labels. */
+.tp-rail:focus-within { outline: none; }
+.tp-rail:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 0; }
+.tp-ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.tp-rail-ticks i.saved { background: transparent; box-shadow: inset 0 0 0 2px #ffe6a2; }
+
+/* "You are here" pin over the threshold buoy. */
+.harbor-you {
+  position: absolute;
+  z-index: -1;
+  transform: translate(-50%, -100%);
+  padding: 2px 7px 1px;
+  background: #fff0c2;
+  color: #2a2433;
+  font: 700 12px/1.2 var(--body);
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px #9c572f;
+  transition: left 0.14s steps(3);
+}
+.harbor-you::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: #fff0c2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .harbor-you { animation: you-bob 1.6s steps(4) infinite; }
+  @keyframes you-bob { 50% { translate: 0 -3px; } }
+}
+
+/* Commit has weight: the button sinks, then the lantern stamps onto the harbor. */
+.tp-game .tp-commit:active:enabled { transform: translateY(3px); box-shadow: inset 0 -1px #c97b40; }
+.tp-hung {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 42%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #ffc063;
+  color: #282535;
+  font: 700 clamp(18px, 2.4vw, 28px) / 1 var(--display);
+  text-shadow: none;
+  box-shadow: 0 4px #9c572f, 0 0 0 4px #fff0c2, 0 0 60px 20px #ffc06388;
+  pointer-events: none;
+  white-space: nowrap;
+  translate: -50% -50%;
+  animation: hung 1.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.tp-hung img { width: 26px; image-rendering: pixelated; }
+@keyframes hung {
+  0% { scale: 2.2; opacity: 0; rotate: -8deg; }
+  14% { scale: 0.92; opacity: 1; rotate: 2deg; }
+  22% { scale: 1; rotate: 0deg; }
+  80% { opacity: 1; translate: -50% -50%; }
+  100% { opacity: 0; translate: -50% -90%; }
+}
+.tp-game:has(.tp-hung) { animation: thud 0.28s steps(3) 0.2s; }
+@keyframes thud { 33% { translate: 0 3px; } 66% { translate: 0 -1px; } }
+.tp-keep { min-height: 0 !important; padding: 0; font-size: 13px; color: var(--quiet); text-decoration: underline; }
+
+/* Last night's title card arrives, then wears its verdict. */
+.coast-replay .tp-scene-title { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .coast-replay .tp-scene-title { animation: card-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .coast-replay .tp-scene-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 40%, #fff7d855 50%, transparent 60%) -100% 0 / 200% 100% no-repeat;
+    animation: sheen 2.4s steps(12) 0.6s infinite;
+    pointer-events: none;
+  }
+  .title-ribbon { animation: ribbon 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+  @keyframes card-in { from { translate: 0 -14px; opacity: 0; } }
+  @keyframes sheen { to { background-position: 100% 0; } }
+  @keyframes ribbon { from { scale: 2.4; rotate: -12deg; opacity: 0; } }
+}
+.title-ribbon {
+  position: absolute;
+  right: clamp(12px, 2vw, 24px);
+  top: 8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  rotate: -4deg;
+  font: 700 14px/1 var(--display);
+  text-transform: uppercase;
+  color: #3a2410;
+  background: #ffd078;
+  box-shadow: 0 0 0 3px #3a2410, 0 0 0 5px #ffd078;
+}
+[data-result='fizzled'] .title-ribbon { background: #bfdded; color: #15304a; box-shadow: 0 0 0 3px #15304a, 0 0 0 5px #bfdded; }
+.coast-replay[data-final='false'] { cursor: pointer; }
+
+/* Help: an almanac page over the harbor. */
+.tp-help-button {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  background: #fff0c2;
+  color: #2a2433;
+  font: 700 18px/1 var(--display);
+  text-shadow: none;
+  box-shadow: 0 3px #9c572f;
+  cursor: pointer;
+}
+.tp-help {
+  width: min(92vw, 460px);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 20px 22px;
+  border: 0;
+  background: #eadfc9;
+  color: #243244;
+  font: 400 15px/1.35 var(--body);
+  box-shadow: 0 0 0 3px #a79a83, 0 8px #0b1a28;
+}
+.tp-help::backdrop { background: #071b33cc; }
+.tp-help h2 { margin: 2px 0 10px; font: 700 24px/1.05 var(--display); }
+.tp-help .tp-label { color: #8a5a2b; text-transform: uppercase; letter-spacing: 0.1em; }
+.tp-help ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 7px; }
+.tp-help li::marker { color: #c97b40; font-weight: 700; }
+.tp-help em { font-style: normal; font-weight: 700; color: #8a5a2b; }
+.tp-help table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 14px; }
+.tp-help th { text-align: left; font-weight: 500; padding: 3px 0; border-bottom: 1px dashed #b9ab92; }
+.tp-help td { text-align: right; font-weight: 700; border-bottom: 1px dashed #b9ab92; }
+.tp-help .tp-primary { width: 100%; }
+@media (max-width: 600px) {
+  .tp-game .tp-mast { grid-template-columns: 1fr auto auto; }
+  .tp-game .tp-mast .tp-help-button { grid-row: 1; grid-column: 3; }
+  .tp-game .tp-mast .tp-day { grid-column: 2; grid-row: 1; align-self: center; }
+  .title-ribbon { font-size: 11px; top: 0; padding: 2px 6px; box-shadow: 0 0 0 2px #3a2410; }
+  [data-result='fizzled'] .title-ribbon { box-shadow: 0 0 0 2px #15304a; }
+  .tp-game .town-tools button, .tp-game .town-light select { min-height: 32px; }
 }

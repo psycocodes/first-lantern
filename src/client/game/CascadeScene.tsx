@@ -11,9 +11,10 @@ export function goalDate(iso: string) {
     new Date(iso)
   );
 }
-export function StageTitle({ label, goal }: { label: string; goal: Goal }) {
+export function StageTitle({ label, goal, result }: { label: string; goal: Goal; result?: 'tipped' | 'fizzled' | null }) {
   return (
-    <div className="tp-scene-title">
+    <div className="tp-scene-title" data-result={result ?? undefined}>
+      {result && <b className="title-ribbon">{result === 'tipped' ? 'Tipped' : 'Fizzled'}</b>}
       <span>
         {label} / {goalDate(goal.dateISO)}
       </span>
@@ -94,7 +95,18 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
     setIndex(0);
   }
   return (
-    <section className="tp-scene coast-replay" aria-label="Cascade replay">
+    <section
+      className="tp-scene coast-replay"
+      aria-label="Cascade replay"
+      data-final={final}
+      onClick={(e) => {
+        // Tapping the harbor itself skips straight to the result.
+        if (!final && !reduced && !(e.target as HTMLElement).closest('button')) {
+          setPaused(false);
+          setIndex(last);
+        }
+      }}
+    >
       <div className="tp-illustration">
         <Harbor
           goal={goal}
@@ -106,7 +118,7 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
           personal={personal}
           paused={paused || reduced || hidden}
         />
-        {goal && <StageTitle label="Last night's goal" goal={goal} />}
+        {goal && <StageTitle label="Last night's goal" goal={goal} result={final ? (resolution.tipped ? 'tipped' : 'fizzled') : null} />}
         <span className="coast-tide" aria-label={`Goal target: ${target} of ${players}`}>
           Tip mark · {target}/{players}
         </span>

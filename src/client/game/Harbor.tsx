@@ -36,6 +36,7 @@ export function Harbor({
   const time = archive && preference === 'auto' ? 'night' : chosenLight;
   const aimArea = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLCanvasElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
   const frame = useRef(camera(800, 360));
   const invalidate = useRef<() => void>(() => {});
   // Unmigrated shell callers supply ambiguous numbers. Neither ambient mode
@@ -107,6 +108,12 @@ export function Harbor({
       ctx.fillStyle = cssColor(miniature.sea);
       ctx.fillRect(sx, 359, f.w, Math.max(0, sy + f.h - 358));
       ctx.drawImage(board, 0, 0);
+      const pin = marker.current;
+      if (pin && s.threshold !== undefined) {
+        // The buoy flag stands about 30 board pixels above the waterline at y 314.
+        pin.style.left = `${((signalX(f, s.threshold) - f.x) / f.w) * 100}%`;
+        pin.style.top = `${((282 - f.y) / f.h) * 100}%`;
+      }
       drawCost = drawCost * 0.75 + (performance.now() - now) * 0.25;
       if (!held && !motion.matches)
         timer = window.setTimeout(() => paint(true), drawCost > 16 ? 148 : drawCost > 9 ? 110 : 84);
@@ -198,6 +205,11 @@ export function Harbor({
   return (
     <>
       <div className="harbor-aim" ref={aimArea} aria-hidden="true" />
+      {kind === 'preview' && threshold !== undefined && (
+        <span className="harbor-you" ref={marker} aria-hidden="true">
+          You · {threshold}%
+        </span>
+      )}
       <canvas
         ref={element}
         className={onPick ? 'tp-harbor tp-interactive' : 'tp-harbor'}

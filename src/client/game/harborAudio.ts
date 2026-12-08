@@ -72,7 +72,12 @@ export async function toggleSound() {
     next = new Audio();
     ctx = next;
     const gain = next.createGain();
-    gain.gain.value = 0.42;
+    gain.gain.value = 0.3;
+    // Roll off the glassy top end so chimes sound like lanterns, not alarms.
+    const warmth = next.createBiquadFilter();
+    warmth.type = 'lowpass';
+    warmth.frequency.value = 2600;
+    warmth.Q.value = 0.4;
     // A gentle ceiling keeps layered personal/Wave accents from getting sharp.
     const ceiling = next.createDynamicsCompressor();
     ceiling.threshold.value = -12;
@@ -80,7 +85,8 @@ export async function toggleSound() {
     ceiling.ratio.value = 4;
     ceiling.attack.value = 0.003;
     ceiling.release.value = 0.18;
-    gain.connect(ceiling);
+    gain.connect(warmth);
+    warmth.connect(ceiling);
     ceiling.connect(next.destination);
     master = gain;
     await next.resume();
@@ -113,7 +119,8 @@ function shoreline(c: AudioContext, light: Light) {
       wash += 0.038 * (noise - wash);
       foam += 0.31 * (noise - foam);
       const crest = (0.5 + 0.5 * Math.sin(phase * 2 + channel * 0.48 + 0.65 * Math.sin(phase))) ** 3;
-      let sound = wash * (0.09 + 0.11 * crest) + (foam - wash) * 0.045 * crest;
+      // Low wash only: the bright foam layer read as static on phone speakers.
+      let sound = wash * (0.06 + 0.08 * crest) + (foam - wash) * 0.012 * crest;
       if (light === 'night') {
         // Two brief trills six seconds apart, high and distant in the right channel.
         const beat = Math.max(0, Math.cos(phase * 2 + 0.8)) ** 20;
@@ -123,6 +130,11 @@ function shoreline(c: AudioContext, light: Light) {
             beat *
             Math.sin(turn * 2680 * t) *
             (0.5 + 0.5 * Math.sin(turn * 16 * t));
+      } else if (light === 'day') {
+        // A far gull glides down twice per loop.
+        const call = (t + channel * 0.04) % (seconds / 2),
+          glide = call < 0.32 ? Math.sin((Math.PI * call) / 0.32) : 0;
+        sound += 0.006 * glide * Math.sin(turn * (1500 - 900 * call) * call);
       } else if (light === 'sunset') {
         // A loose ring on a mooring line, heard twice each loop.
         const strike = (t + channel * 0.018) % (seconds / 2);
@@ -142,7 +154,10 @@ export function ambience(time: Light) {
   shore = ctx.createBufferSource();
   shore.buffer = shoreline(ctx, time);
   shore.loop = true;
-  shore.connect(master);
+  const bed = ctx.createGain();
+  bed.gain.value = 0.55;
+  shore.connect(bed);
+  bed.connect(master);
   shore.start();
 }
 
@@ -171,7 +186,7 @@ function strike(
     oscillator.frequency.setValueAtTime(pitch * (wood ? 1.22 : 1), at);
     if (wood) oscillator.frequency.exponentialRampToValueAtTime(pitch, at + 0.021);
     envelope.gain.setValueAtTime(0.0001, at);
-    envelope.gain.exponentialRampToValueAtTime(level / (1 + i * 3.6), at + 0.005);
+    envelope.gain.exponentialRampToValueAtTime(level / (1 + i * 3.6), at + (wood ? 0.008 : 0.018));
     envelope.gain.exponentialRampToValueAtTime(0.0001, at + tail);
     oscillator.connect(envelope);
     envelope.connect(output);
@@ -199,6 +214,7 @@ export function navigateTo(history: boolean) {
 }
 // The same three-note lantern signature returns when the whole Crowd tips.
 export function saved() {
+  strike(98, 0, 0.32, 0.14, 'wood');
   strike(196, 0, 0.08, 0.1, 'wood');
   strike(392, 0.035, 0.22, 0.10, 'glass');
   strike(493.88, 0.13, 0.25, 0.09, 'glass');

@@ -24,14 +24,17 @@ function water(s: Surface, x: number, y: number, w: number, ink: number) {
   for (let i = Math.max(0, Math.round(x)); i < Math.min(W, x + w); i++)
     if (s.depth[at + i]! < -999) s.color[at + i] = ink;
 }
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16);
 function spill(s: Surface, x: number, y: number, r: number, depth: number) {
+  r *= 1.3;
   const warm = tint(m.amber);
   for (let j = Math.max(0, Math.floor(y - r)); j < Math.min(H, y + r); j++)
     for (let i = Math.max(0, Math.floor(x - r)); i < Math.min(W, x + r); i++) {
       const d = ((i - x) ** 2 + (j - y) ** 2) / (r * r),
         k = j * W + i;
+      // Stepped, ordered-dither bands read as pixel light instead of a smooth airbrush.
       if (d < 1 && Math.abs(s.depth[k]! - depth) < 39)
-        s.color[k] = mix(s.color[k]!, warm, (1 - d) ** 1.5 * 0.51);
+        s.color[k] = mix(s.color[k]!, warm, (Math.floor((1 - d) ** 1.4 * 4 + bayer[(j & 3) * 4 + (i & 3)]!) / 4) * 0.58);
     }
 }
 function reflect(s: Surface, x: number, y: number, t: number, size: number) {
