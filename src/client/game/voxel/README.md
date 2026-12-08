@@ -5,6 +5,8 @@ The harbor is an orthographic Canvas 2D renderer. Its sandstone cottages, indivi
 ## Working on the harbor
 
 - `volume.ts` projects world coordinates and rasterizes visible faces into a shared color and depth buffer. `models.ts` defines buildings, boats, props and articulated residents. `harbor.ts` places them on the terraces and bakes static light and contact shadows.
+- `terrain.ts` defines the terrace outlines, heights and house plots. After moving a building, run `npm test` to check its complete foundation and clearance from neighboring houses.
+- `dockwork.ts` animates the quay hoist, clothesline and gulls. The pilot skiff and its oars move together in `scene.ts`. [Watch the harbor walkthrough](../../../../reports/harbor-walkthrough/Walkthrough.md).
 - `festivals.ts` paints each Goal's transformation. `scene.ts` combines the baked harbor with a bounded moving cast, water, reflected lights and the beacon. The celebration is gated by the supplied resolution. The scene never resolves a Cascade.
 - `framing.ts` maps the eleven selectable positions to the same coordinates used by pointer input. The native range input remains the keyboard alternative.
 - `CascadeScene.tsx` gets timing and exact cumulative counts from the recorded result. The 650 ms lead-in, 4.5 s of Waves, and additional 650 ms before a successful crossing produce a roughly 5–6 second replay. Reduced motion immediately shows the result and Wave list.

@@ -1,5 +1,7 @@
+import { gulls, workCrane, washing, chimneySmoke } from './dockwork';
+import { beacon, groundAt } from './terrain';
 import type { Light } from '../townTime';
-import { makeHarbor, beacon } from './harbor';
+import { makeHarbor } from './harbor';
 import { fishingBoat, glazing, lantern, resident } from './models';
 import { festival } from './festivals';
 import { W, H, Model, mat as m, mix, surface, tint, type Surface } from './volume';
@@ -90,6 +92,16 @@ export function prepareScene(weather: Weather, day: number, id: Landmark, time: 
       lights.push({ x, y: Math.max(site.model.v + 12, 214) });
     }
   }
+  const shutters = harbor.lamps
+    .filter((site) => site.model.v >= 205 && site.w >= 6)
+    .map((site) => ({
+      site,
+      rank:
+        (harbor.lamps.indexOf(site) - Math.floor(harbor.lamps.length * 0.5) + harbor.lamps.length) %
+        harbor.lamps.length,
+      angle: 0.16,
+    }));
+  let previousTime = 0;
   let crossingTime: number | null = null;
   function draw(s: VisualState, t: number, flagX?: number) {
     const active = s.mode !== 'preview' && s.mode !== 'ambient',
@@ -103,6 +115,38 @@ export function prepareScene(weather: Weather, day: number, id: Landmark, time: 
     lighting(Math.min(harbor.lamps.length, count + (time === 'night' ? 2 : 0)));
     frame.color.set(lit.color);
     frame.depth.set(lit.depth);
+    const elapsed = Math.min(0.2, Math.max(0, t - previousTime));
+    previousTime = t;
+    for (const shutter of shutters) {
+      const { site } = shutter,
+        target = shutter.rank < lastCount ? 2.66 : 0.16;
+      shutter.angle =
+        s.mode === 'replay' && t > 0
+          ? shutter.angle + (target - shutter.angle) * (1 - Math.exp(-elapsed * 6))
+          : target;
+      const a = new Model(frame, site.model.u, site.model.v, site.model.base, site.model.scale);
+      const hinge = site.x - 0.55,
+        z = site.z + 2.7,
+        h = site.h,
+        dx = Math.cos(shutter.angle) * site.w * 0.36,
+        dz = Math.sin(shutter.angle) * site.w * 0.36;
+      a.plane(
+        [
+          [hinge, z, h],
+          [hinge + dx, z + dz, h],
+          [hinge + dx, z + dz, h + site.w * 1.35],
+          [hinge, z, h + site.w * 1.35],
+        ],
+        '#54736a'
+      );
+      for (const f of [0.28, 0.75])
+        a.rod(
+          [hinge, z + 0.1, h + site.w * f],
+          [hinge + dx, z + dz + 0.1, h + site.w * f],
+          0.65,
+          '#889585'
+        );
+    }
     stream(frame, t, time);
     for (const l of lights) reflect(frame, l.x, l.y, t, 8);
     // Long reflected hull and a broken pair of wake lines share the sailboat's waterline.
@@ -119,27 +163,29 @@ export function prepareScene(weather: Weather, day: number, id: Landmark, time: 
     const boat = new Model(frame, 503, 313, Math.sin(t * 1.1) * 0.7, 1.77);
     water(frame, 475, 320, 46, tint('#345469'));
     water(frame, 482, 323, 29, tint('#41677a'));
-    fishingBoat(boat, true);
-    fishingBoat(new Model(frame, 310, 295, Math.sin(t * 0.8 + 2) * 0.55, 1.17), false);
-    for (const [cx, cy] of [
-      [145, 152],
-      [228, 150],
-      [321, 188],
-    ] as const) {
-      for (let i = 0; i < 4; i++) {
-        const age = (t * 0.38 + i * 0.25) % 1,
-          x = cx + age * 8,
-          y = cy - age * 11;
-        const px = Math.round(x),
-          py = Math.round(y);
-        for (let dy = 0; dy < 2; dy++)
-          for (let dx = 0; dx < 2 + Math.floor(age * 2); dx++) {
-            const k = (py + dy) * W + px + dx;
-            if (frame.depth[k]! < 0)
-              frame.color[k] = mix(frame.color[k]!, tint('#b9b8ad'), 0.15 * (1 - age));
-          }
-      }
+    fishingBoat(boat, true, Math.sin(t * 1.3) * 1.6 + 1.7);
+    // The pilot follows a sheltered channel that clears the exposed jetty pilings.
+    const skiffX = 349 - 38 * Math.cos(t * 0.23),
+      skiffY = 296 + 2 * Math.sin(t * 0.46);
+    const skiff = new Model(frame, skiffX, skiffY, 0.55 * Math.sin(t * 1.6), 1.13);
+    fishingBoat(skiff, false);
+    const stroke = Math.sin(t * 2.7),
+      dip = 1.4 * (1 + Math.cos(t * 2.7));
+    for (const side of [-1, 1]) {
+      const tip: readonly [number, number, number] = [stroke * 6, side * 14, 1.3 + dip];
+      skiff.rod([-stroke * 1.4, side * 2.2, 8.8], tip, 1.0, m.oak);
+      skiff.rod([stroke * 5, side * 11, 2.8 + dip], tip, 2.1, m.lime);
     }
+    const pilot = skiff.child(1, 0, 6.5);
+    pilot.box(-2, -2, 0, 4, 3.7, 4.6, '#52717c');
+    pilot.box(-1.6, -1.7, 4.5, 3.3, 3.4, 3.5, '#cd9c76');
+    pilot.box(-2.2, -2, 7.5, 4.4, 4.2, 1.4, m.moss);
+    for (let i = 0; i < 4; i++)
+      water(frame, skiffX - 12 + 4 * i, skiffY + 4 + i, 6 - i, tint('#82a7ad'));
+    chimneySmoke(frame, harbor.vents, t);
+    washing(frame, t);
+    workCrane(frame, t);
+    gulls(frame, t, time);
     festival(frame, id, ratio, on, t, reveal);
     const sites = [
       [163, 260, 18],
@@ -152,19 +198,15 @@ export function prepareScene(weather: Weather, day: number, id: Landmark, time: 
       [577, 218, 27],
     ] as const;
     for (let i = 0; i < sites.length; i++) {
-      const [u, v, base] = sites[i]!,
+      const [u, v] = sites[i]!,
         litActor = i < Math.ceil(ratio * sites.length);
       const walking = i === 2 || i === 5 || i === 7,
         travel = walking
           ? (1 - Math.cos(t * (time === 'day' ? 0.65 : time === 'night' ? 0.3 : 0.47) + i)) * 2
           : 0;
-      const a = new Model(
-        frame,
-        u + travel + (i === 7 ? reveal * 37 : 0),
-        v - travel * 0.18 + (i === 7 ? reveal * 3 : 0),
-        base,
-        i === 1 || i === 2 ? 1.2 : 1.05
-      );
+      const x = u + travel + (i === 7 ? reveal * 37 : 0),
+        y = v - travel * 0.18 + (i === 7 ? reveal * 3 : 0);
+      const a = new Model(frame, x, y, groundAt(x, y), i === 1 || i === 2 ? 1.2 : 1.05);
       a.plane(
         [
           [-3, -0.7, 0.12],

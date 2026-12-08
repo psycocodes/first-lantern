@@ -1,7 +1,7 @@
 import { Model, mat as m, type Point } from './volume';
 import { fishingBoat, lantern, tree } from './models';
 import type { Landmark } from '../rendering/events';
-import { square } from './harbor';
+import { square, clockSite, bridgeSite, bridgeRise } from './terrain';
 import type { Surface } from './volume';
 function cloth(a: Model, x: number, z: number, h: number, w: number, d: number, color: string) {
   a.plane(
@@ -114,7 +114,7 @@ export function festival(
             a.box(
               -15,
               side * 2.25 * i - 1.7,
-              21 - i * 2.1 + (1 - reveal) * 5,
+              21 - i * 2.1 - (1 - reveal) * 5,
               33,
               3,
               2.3,
@@ -129,7 +129,7 @@ export function festival(
     }
     case 'bell':
     case 'clock': {
-      const b = new Model(s, 418, 201, 18);
+      const b = new Model(s, ...clockSite);
       if (id === 'bell') {
         const swing = on ? Math.sin(t * 4) * 2.6 : 0;
         b.rod([0, 0, 45], [swing, 0.2, 41], 1.5, m.oak);
@@ -198,13 +198,16 @@ export function festival(
     }
     case 'banner':
     case 'garland': {
-      const b = id === 'banner' ? new Model(s, 451, 203, 8, 1.05) : new Model(s, 271, 248, 18);
+      const b = id === 'banner' ? new Model(s, ...bridgeSite) : new Model(s, 271, 248, 18);
       const max = id === 'banner' ? 105 : 91;
       for (let i = 0; i <= 10; i++) {
         const x = (i * max) / 10,
           h =
             (id === 'banner' ? 18 + Math.sin((Math.PI * i) / 10) * 13 : 16) + (2 * Math.abs(i - 5)) / 5;
-        if (i % 5 === 0) b.box(x, 7, 0, 1.5, 1.5, h, m.oak);
+        if (i % 5 === 0) {
+          const foot = id === 'banner' ? 12.3 + bridgeRise(x) : 0;
+          b.box(x, 7, foot, 1.5, 1.5, h - foot, m.oak);
+        }
         if (i < 10) {
           const nh =
             (id === 'banner' ? 18 + Math.sin((Math.PI * (i + 1)) / 10) * 13 : 16) +
@@ -222,7 +225,7 @@ export function festival(
     case 'wheel': {
       const b = new Model(s, 400, 253, 2),
         r = 12;
-      b.box(-12, -8, 0, 4, 13, 22, m.oak);
+      b.box(-12, -8, -4, 4, 13, 26, m.oak);
       const points: Point[] = Array.from({ length: 12 }, (_, i) => {
         const angle = (i * Math.PI) / 6 + (on ? t * 0.65 : 0);
         return [r * Math.cos(angle), 7, 15 + r * Math.sin(angle)];

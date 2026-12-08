@@ -1,3 +1,4 @@
+import type { Point } from './volume';
 import { Model, mat as m, variation } from './volume';
 
 export type HouseKind =
@@ -131,6 +132,9 @@ function planter(a: Model, x: number, z: number, w: number) {
     a.box(x + i + 0.2, z + 1, 5.6, 1.6, 1.4, 1.4, i % 2 ? m.tile : m.amber);
   }
 }
+export function chimneyMouth(w: number, d: number, h: number, seed: number): Point {
+  return [w * (seed % 2 ? 0.24 : 0.72) + 2.4, d * 0.2 + 2.8, h + Math.max(12, w * 0.48) + 10.6];
+}
 export function house(
   a: Model,
   kind: HouseKind,
@@ -175,8 +179,9 @@ export function house(
     roof(q, 8, 6, 6, tile, seed + 1);
     glazing(q, 2.5, 6, 1, 2.6, false);
   }
-  const chimney = w * (seed % 2 ? 0.24 : 0.72),
-    ch = h + Math.max(12, w * 0.48);
+  const mouth = chimneyMouth(w, d, h, seed),
+    chimney = mouth[0] - 2.4,
+    ch = mouth[2] - 10.6;
   a.box(chimney, d * 0.2, h - 1, 5.8, 6.5, ch - h + 9, m.lime);
   for (let i = 0; i < 3; i++)
     a.box(chimney + 0.6, d * 0.2 + 6.5, ch + 1 + i * 2.4, 2.5, 0.3, 0.7, m.stone);
@@ -312,7 +317,7 @@ export function resident(
   if (role === 'crate') crate(a, 1, 3.4, 4.8, 4.5);
   if (role === 'lantern') lantern(a, 4.3, 5, 2.5 + lift, 0.74, active);
 }
-export function fishingBoat(a: Model, sail = true) {
+export function fishingBoat(a: Model, sail = true, wind = 0) {
   // Differently sized keel, strakes and gunwales taper the hull at bow and stern.
   for (let i = 0; i < 8; i++) {
     const half = [2.2, 4.4, 6.2, 7.3, 7.4, 6.8, 4.8, 2.1][i]!,
@@ -328,14 +333,15 @@ export function fishingBoat(a: Model, sail = true) {
   a.rod([-2, 0, 37], [-17, 0, 7], 0.65, m.linen);
   a.rod([-2, 0, 37], [17, 0, 7], 0.65, m.linen);
   const bands = 6;
+  const belly = (i: number) => 1.1 + wind * Math.sin((i * Math.PI) / bands);
   for (let i = 0; i < bands; i++) {
     const h = 11 + i * 4,
       len = 16 - i * 2.25;
     a.plane(
       [
         [-1, 0, h],
-        [len, 1.1, h + 1],
-        [len - 2.2, 1.1, h + 5],
+        [len, belly(i), h + 1],
+        [len - 2.2, belly(i + 1), h + 5],
         [-1, 0, h + 4],
       ],
       i === 2 ? m.tile : m.linen,

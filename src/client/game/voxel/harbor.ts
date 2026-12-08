@@ -1,3 +1,5 @@
+import { craneBase } from './dockwork';
+import { terraces, plots, groundAt, beacon, clockSite, bridgeSite, bridgeRise } from './terrain';
 import type { Light } from '../townTime';
 import {
   W,
@@ -13,11 +15,18 @@ import {
   type Spot,
   type Surface,
 } from './volume';
-import { house, tree, tower, crate, lantern, type HouseKind, type LampSite } from './models';
+import {
+  chimneyMouth,
+  house,
+  tree,
+  tower,
+  crate,
+  lantern,
+  type HouseKind,
+  type LampSite,
+} from './models';
 import type { Weather } from '../rendering/events';
 
-export const beacon = [627, 215, 27, 1.16] as const;
-export const square = [385, 225, 18] as const;
 const tideLine = 166;
 const atmospheres: Record<Weather, [string, string, string]> = {
   clear: ['#344866', '#9aa1a8', '#7b8d9c'],
@@ -113,12 +122,35 @@ function slab(s: Surface, outline: readonly Spot[], height: number, top: string,
       tint(side, i % 2 ? 0.83 : 0.92)
     );
   }
-  // All authored beaches are convex or monotone along the horizontal scanline.
-  face(
-    s,
-    outline.map((p) => vertex(p, height)),
-    tint(top)
+  // A terrace may have two disjoint runs on a scanline beside a projecting retaining wall.
+  // Fill each pair independently so what is drawn matches the footprint check.
+  const ink = tint(top),
+    topY = Math.max(0, Math.ceil(Math.min(...outline.map((p) => p[1])) - 0.91 * height - 0.5));
+  const bottomY = Math.min(
+    H - 1,
+    Math.floor(Math.max(...outline.map((p) => p[1])) - 0.91 * height - 0.5)
   );
+  for (let y = topY; y <= bottomY; y++) {
+    const worldY = y + 0.5 + 0.91 * height,
+      depth = 2 * worldY + 0.55 * height,
+      hits: number[] = [];
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const [x0, y0] = outline[j]!,
+        [x1, y1] = outline[i]!;
+      if (y0 > worldY !== y1 > worldY) hits.push(x0 + ((worldY - y0) * (x1 - x0)) / (y1 - y0));
+    }
+    hits.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < hits.length; i += 2) {
+      const stop = Math.min(W, Math.ceil(hits[i + 1]! - 0.5));
+      for (let x = Math.max(0, Math.ceil(hits[i]! - 0.5)); x < stop; x++) {
+        const at = y * W + x;
+        if (depth >= s.depth[at]!) {
+          s.depth[at] = depth;
+          s.color[at] = ink;
+        }
+      }
+    }
+  }
 }
 function quay(s: Surface, x: number, y: number, n: number, dx: number, dy: number, height: number) {
   for (let i = 0; i < n; i++) {
@@ -138,10 +170,12 @@ function quay(s: Surface, x: number, y: number, n: number, dx: number, dy: numbe
   }
 }
 export function bridge(a: Model) {
+  // Both abutments extend into the bed below low tide.
+  for (const x of [0, 97.5]) a.box(x, -5, -a.base / a.scale, 12.5, 13, a.base / a.scale + 0.3, m.slate);
   const n = 15,
     step = 7.5;
   for (let i = 0; i < n; i++) {
-    const arch = Math.sin((Math.PI * i) / (n - 1)),
+    const arch = bridgeRise(i * step) / 13,
       deck = 8 + arch * 13,
       clear = i > 2 && i < n - 3 ? arch * 19 : 0;
     a.box(i * step, -5, clear, step - 0.16, 13, Math.max(3, deck - clear + 3), m.slate, variation(i));
@@ -261,18 +295,6 @@ function wharfDetails(s: Surface) {
   const ladder = new Model(s, 270, 275);
   for (const x of [0, 5]) ladder.rod([x, 4, 1], [x, 1, 20], 1, m.oak);
   for (let h = 3; h < 20; h += 3) ladder.rod([0, 4 - h * 0.15, h], [5, 4 - h * 0.15, h], 0.85, m.lime);
-  const laundry = new Model(s, 245, 220, 18);
-  laundry.rod([-5, 0, 19], [30, 0, 16], 0.7, m.oak);
-  for (let i = 0; i < 4; i++)
-    laundry.plane(
-      [
-        [i * 5, 0, 18.5 - i * 0.4],
-        [i * 5 + 3, 0, 18.3 - i * 0.4],
-        [i * 5 + 3, 1, 14.7 - i * 0.4],
-        [i * 5, 1, 14.4 - i * 0.4],
-      ],
-      i % 2 ? m.linen : m.tile
-    );
   const bench = new Model(s, 345, 251, 18);
   bench.box(0, 0, 1, 1.5, 3, 3, m.iron);
   bench.box(8, 0, 1, 1.5, 3, 3, m.iron);
@@ -305,80 +327,7 @@ function clockTower(a: Model) {
 export function makeHarbor(weather: Weather, day: number, time: Light) {
   const s = surface();
   skyAndSea(s, weather, day, time);
-  const left: Spot[] = [
-    [-100, 160],
-    [97, 154],
-    [197, 162],
-    [327, 181],
-    [407, 183],
-    [477, 204],
-    [466, 226],
-    [352, 259],
-    [245, 283],
-    [88, 277],
-    [-100, 246],
-  ];
-  slab(s, left, 18, '#a8a38f', '#666e73');
-  slab(
-    s,
-    [
-      [-60, 168],
-      [118, 145],
-      [251, 163],
-      [358, 181],
-      [291, 211],
-      [100, 231],
-      [-60, 212],
-    ],
-    32,
-    '#838768',
-    '#758077'
-  );
-  slab(
-    s,
-    [
-      [-40, 150],
-      [23, 125],
-      [123, 132],
-      [163, 157],
-      [114, 171],
-      [0, 180],
-    ],
-    41,
-    '#808666',
-    '#788078'
-  );
-  slab(
-    s,
-    [
-      [515, 212],
-      [582, 180],
-      [662, 179],
-      [735, 194],
-      [747, 215],
-      [693, 237],
-      [608, 242],
-      [545, 229],
-    ],
-    14,
-    '#879171',
-    '#75838a'
-  );
-  slab(
-    s,
-    [
-      [554, 208],
-      [598, 188],
-      [653, 186],
-      [698, 201],
-      [675, 221],
-      [607, 230],
-      [565, 218],
-    ],
-    27,
-    '#82885f',
-    '#798281'
-  );
+  for (const terrace of terraces) slab(s, terrace.outline, terrace.height, terrace.top, terrace.side);
   for (const [x, y, n] of [
     [543, 223, 5],
     [680, 224, 4],
@@ -406,6 +355,7 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     a.box(0, 0, 0, 3 + (i % 4), 2.7, 0.55, i % 3 ? '#b5ae9b' : '#9d9d91');
   }
   const lamps: LampSite[] = [];
+  const vents: Point[] = [];
   function building(
     u: number,
     v: number,
@@ -414,19 +364,22 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     w: number,
     d: number,
     h: number,
-    i: number
+    i: number,
+    scale = 1
   ) {
-    const a = new Model(s, u, v, base);
-    a.plane(
-      [
-        [-2, -2, 0.15],
-        [w + 8, -2, 0.15],
-        [w + 11, d + 2, 0.15],
-        [2, d + 5, 0.15],
-      ],
-      '#898a78'
-    );
+    const a = new Model(s, u, v, base, scale);
+    // Rub a shadow into the existing terrace. A shadow cannot create a flying
+    // plane over the quay edge, or cover a neighboring roof in front of it.
+    const shade = tint('#344649');
+    for (let x = -1; x < w + 5; x++)
+      for (let z = d; z < d + 4; z++) {
+        const [px, py, depth] = a.p(x, z, 0),
+          at = Math.round(py) * W + Math.round(px);
+        if (px >= 0 && px < W && Math.abs(s.depth[at]! - depth) < 1.2)
+          s.color[at] = mix(s.color[at]!, shade, 0.09);
+      }
     lamps.push(...house(a, k, w, d, h, i));
+    if (k === 'bakery' || k === 'inn') vents.push(a.p(...chimneyMouth(w, d, h, i)));
   }
   for (const [x, y, sz] of [
     [14, 166, 49],
@@ -439,32 +392,19 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     [572, 207, 22],
     [666, 207, 17],
   ] as const)
-    tree(new Model(s, x, y, x < 164 ? 35 : x > 530 ? 27 : 24), sz, x, weather === 'autumn');
-  building(40, 175, 32, 'store', 38, 27, 27, 1);
-  building(108, 177, 32, 'hillside', 32, 27, 38, 2);
-  building(184, 177, 32, 'inn', 43, 29, 49, 4);
-  building(274, 181, 32, 'corner', 33, 22, 39, 7);
-  building(329, 189, 18, 'workshop', 29, 22, 24, 3);
-  building(39, 194, 32, 'bakery', 41, 24, 32, 9);
-  building(127, 224, 18, 'cottage', 51, 36, 39, 2);
-  building(222, 205, 32, 'townhouse', 47, 31, 54, 7);
-  building(320, 216, 18, 'bakery', 41, 28, 29, 4);
+    tree(new Model(s, x, y, groundAt(x, y)), sz, x, weather === 'autumn');
   // A foreground gable and a terraced garden give the left edge a near plane.
-  const corner = new Model(s, 77, 250, 18, 1.3);
-  lamps.push(...house(corner, 'cottage', 45, 28, 35, 6));
+  for (const plot of plots) building(...plot);
   for (let j = 0; j < 4; j++) {
     const a = new Model(s, 84 + j * 6.3, 263 + j * 0.8, 18);
     a.box(-2, -3, 0, 4.8, 4.4, 3.3, m.moss);
   }
-  building(79, 221, 18, 'market', 37, 24, 26, 11);
-  building(197, 245, 18, 'cottage', 57, 36, 37, 2);
-  building(282, 236, 18, 'workshop', 31, 22, 21, 3);
-  building(578, 209, 27, 'keeper', 23, 19, 18, 1);
   tower(new Model(s, ...beacon));
-  clockTower(new Model(s, 418, 201, 18));
+  clockTower(new Model(s, ...clockSite));
   breakwater(s);
   wharfDetails(s);
-  bridge(new Model(s, 451, 203, 8, 1.05));
+  craneBase(s);
+  bridge(new Model(s, ...bridgeSite));
   pier(new Model(s, 206, 283), 68);
   pier(new Model(s, 378, 251), 39);
   for (const [x, v] of [
@@ -519,6 +459,6 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     for (let i = 0; i < s.color.length; i++) {
       if (s.depth[i]! > 0) s.color[i] = mix(s.color[i]!, tint('#df985b'), 0.105);
     }
-  return { base: s, lamps, weather, day };
+  return { base: s, lamps, vents, weather, day };
 }
 export type HarborWorld = ReturnType<typeof makeHarbor>;
