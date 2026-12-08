@@ -85,7 +85,7 @@ Lunatic5202 takes the larger engineering and release workload. psycocodes can bu
 4. Call `POST /api/share` only from the player's Share action. Use the result day when sharing a resolved outcome. Open expanded mode synchronously from the splash button click.
 5. Lunatic verifies the integrated flow on Reddit and supplies the links. psycocodes verifies the final screens and submits the entry. The existing IST checkpoints below apply to both owners.
 
-> **Screens are live on main (psycocodes, 81890c2):** `splash.html` → `src/client/splash.tsx` → `screens/Splash.tsx`; `game.html` → `src/client/game.tsx` → `screens/Game.tsx` (yesterday's `CascadeScene` + outcome, picker, Commit, Forecast, streak/points, Share). `src/client/game/preview.tsx` and `game/splash.tsx` are **no longer loaded**. The superseded scaffold entries have been removed. Mock mode: append `?mock`.
+> **Screens are live on main (psycocodes, 81890c2):** `splash.html` → `src/client/splash.tsx` → `screens/Splash.tsx`; `game.html` → `src/client/game.tsx` → `screens/Game.tsx` (yesterday's `CascadeScene` + outcome, picker, Commit, Forecast, streak/points, Share). `src/client/game/preview.tsx` and `game/splash.tsx` are **no longer loaded**. The superseded scaffold entries have been removed. Mock mode: append `?mock`. QA asks (CascadeScene): pluralize "1 real players" (line ~63); give the Replay/Pause button a class (shell CSS targets `.tp-cascade button` meanwhile).
 
 ### Shared contract (shipped on main, owned by Lunatic5202)
 ```ts
