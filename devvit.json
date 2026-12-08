@@ -20,7 +20,7 @@
   "menu": {
     "items": [
       {
-        "label": "Create today's Tipping Point post",
+        "label": "Create today's First Lantern post",
         "description": "Open a daily crowd Goal in this community.",
         "location": "subreddit",
         "forUserType": "moderator",
@@ -36,7 +36,7 @@
         "forUserType": "moderator",
         "endpoint": "/internal/menu/test-create",
         "location": "subreddit",
-        "label": "Create a Tipping Point test post"
+        "label": "Create a First Lantern test post"
       },
       {
         "forUserType": "moderator",

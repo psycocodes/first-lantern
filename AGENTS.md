@@ -131,7 +131,7 @@ Work trunk-based on `main` with short `lunatic/*` and `psyco/*` branches, and me
 | Optional: public repo link | ✅ https://github.com/psycocodes/first-lantern is public | — |
 | Optional: [feedback survey](https://docs.google.com/forms/d/e/1FAIpQLSf7h7l0ARiuzSEYYE0CNryT-4paovdUJRj96ifqNw8RK1Dr1g/viewform), one per person, with actionable SDK and docs comments | ⏳ both of us, in the buffer | both |
 | A single team Representative submits on Devpost; all materials in English | ⏳ | psycocodes |
-| Follow the Devvit Rules; use only assets we own (no third-party fonts or images) | ✅ system fonts, CSS only | both |
+| Use original game art and sound. The December 9 playful UI brief authorizes locally bundled Baloo 2 and Pixelify Sans under SIL OFL 1.1. Include their notices. | Code-authored voxel models and synthesis, two licensed Latin font subsets, system fallbacks | both |
 | Bonus Reddit features: comments ✅, streaks ✅, flair ✗ (cut), snoovatars ✗ | — | — |
 
 ## Timeline (IST, Dec 9)

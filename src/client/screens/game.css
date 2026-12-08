@@ -1,3 +1,4 @@
+@layer base {
 body:has(.tp-game) { background-color:#11161c; background-image:radial-gradient(#293035 .65px,transparent .8px); background-size:8px 8px; }
 .tp-game { width:min(100%,990px);margin:auto;padding:clamp(12px,3vh,32px) clamp(10px,3vw,32px); }
 .tp-mast { display:flex;align-items:center;justify-content:space-between;padding:0 0 16px;gap:12px; }
@@ -43,3 +44,5 @@ body:has(.tp-game) { background-color:#11161c; background-image:radial-gradient(
   .tp-foot {font-size:9px;padding-top:12px;gap:6px;}.tp-result {padding:16px;}
 }
 @media(max-height:640px) and (min-width:601px) { .tp-game {padding-top:10px;}.tp-illustration {height:185px;}.tp-choice,.tp-order {padding-top:11px;padding-bottom:11px;} }
+
+}

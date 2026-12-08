@@ -1,10 +1,11 @@
+@layer base {
 .tp-scene { min-width:0; position:relative; }
-.tp-illustration { position:relative; isolation:isolate; overflow:hidden; background:#17243f; height:clamp(208px,34vh,335px); }
-.tp-harbor { display:block; width:100%; height:100%; object-fit:fill; image-rendering:pixelated; }
-.tp-scene-title { position:absolute; top:clamp(16px,3vw,33px); left:clamp(16px,4vw,46px); max-width:65%; pointer-events:none; color:#fff2d2; text-shadow:0 2px #1a2233, 0 1px 10px #141b36; }
+.tp-illustration { position:relative; isolation:isolate; overflow:hidden; background:#17243f; height:clamp(270px,47vh,415px); }
+.tp-harbor { display:block; width:100%; height:100%; object-fit:fill; image-rendering:auto; }
+.tp-scene-title { position:absolute; top:clamp(16px,3vw,33px); left:clamp(16px,4vw,46px); max-width:52%; pointer-events:none; color:#fff2d2; text-shadow:0 2px 2px #29364a, 0 1px 8px #29364ac0; }
 .tp-scene-title span,.tp-scene-strip { font-family:var(--mono); }
 .tp-scene-title span { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#ffdc92; }
-.tp-scene-title h1 { margin:.2rem 0 0; font:800 clamp(29px,4.7vw,57px)/.99 var(--display); letter-spacing:-.015em; text-wrap:balance; max-width:17ch; }
+.tp-scene-title h1 { margin:.2rem 0 0; font:800 clamp(26px,3.5vw,43px)/.99 var(--display); letter-spacing:-.015em; text-wrap:balance; max-width:17ch; }
 .tp-scene-strip { display:flex; align-items:center; gap:10px; min-height:36px; padding:6px clamp(12px,2vw,24px); background:#20262c; border-top:1px solid #52504a; color:#d6d3c3; font-size:11px; }
 .tp-scene-strip b { color:#f8e6bb; }
 .tp-lamp { width:7px;height:7px;flex:none;background:#e7b569;box-shadow:0 0 0 3px #e7b5691a; }
@@ -34,3 +35,19 @@
 .coast-mini-waves:empty {display:none;}
 .coast-mini-waves i {width:3px;background:#d9aa69;}
 @media(prefers-reduced-motion:no-preference){.coast-mini-waves i {animation:coast-wave-ink 4s ease-in-out infinite;}@keyframes coast-wave-ink {0%,80%,100%{opacity:.45;}25%,65%{opacity:1;}}}
+
+
+@media(max-width:530px){.tp-scene-title{max-width:62%;top:12px;left:14px;}.tp-scene-title h1{max-width:14ch;font-size:clamp(23px,6.7vw,30px);}.tp-game .tp-illustration{height:clamp(245px,36vh,295px);}}
+
+
+/* The almanac carries the type above the miniature so even a long Goal leaves
+   the roofs and the beacon visible at feed width. */
+.tp-illustration{display:flex;flex-direction:column;background:#394e69;}
+.tp-illustration .tp-harbor{flex:1 1 0;min-height:0;height:0;}
+.tp-illustration .tp-scene-title{position:relative;inset:auto;order:-1;flex:none;max-width:none;width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px clamp(14px,2.3vw,28px);background:#eadfc9;border-bottom:2px solid #a79a83;color:#243244;text-shadow:none;}
+.tp-scene-title h1{order:-1;margin:0;font:600 clamp(23px,2.9vw,36px)/1.05 var(--display);max-width:none;letter-spacing:-.025em;text-wrap:pretty;}
+.tp-scene-title span{color:#554d43;font:600 10px/1.4 var(--mono);white-space:nowrap;}
+.tp-game .tp-illustration{height:clamp(322px,53vh,465px);}
+@media(max-width:600px){.tp-illustration .tp-scene-title{align-items:flex-start;flex-direction:column;gap:3px;padding:8px 14px 9px;}.tp-scene-title h1{order:0;font-size:clamp(21px,5.7vw,29px);}.tp-scene-title span{font-size:9px;}.tp-game .tp-illustration{height:clamp(277px,40vh,325px);}}
+
+}

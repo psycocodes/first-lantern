@@ -33,7 +33,7 @@ function player() {
 
 app.onError((error, c) => {
   if (error instanceof GameError) return c.json({ error: error.message }, error.status);
-  console.error('Tipping Point request failed', error);
+  console.error('First Lantern request failed', error);
   return c.json({ error: 'Please try again in a moment.' }, 503);
 });
 
@@ -49,6 +49,25 @@ app.post('/api/commit', async (c) => {
   if (typeof day !== 'number' || typeof threshold !== 'number') throw new GameError(400, 'Send the day and Threshold.');
   return c.json(await (await session()).game.commit(user, day, threshold));
 });
+
+const resultPrompt = 'Harbor logbook · Post your daily First Lantern results in this thread.';
+
+async function pinnedResults(postId: NonNullable<typeof context.postId>){
+  const key='results-prompt:'+postId;
+  const comments=await reddit.getComments({postId,sort:'confidence',depth:1,limit:30}).all();
+  const ours=comments.find(comment=>comment.parentId===postId&&comment.authorName.toLowerCase()===context.appSlug.toLowerCase()&&comment.body===resultPrompt&&!comment.removed);
+  if(ours?.stickied)return ours.id;
+  if(comments.some(comment=>comment.stickied&&comment.parentId===postId))throw new GameError(409,'A moderator has pinned another conversation. The logbook is unavailable.');
+  const lock=await redis.set(key+':pending','1',{nx:true,expiration:new Date(Date.now()+30_000)});
+  if(!lock)throw new GameError(503,'The harbor logbook is being opened. Try again shortly.');
+  const saved=await redis.get(key);
+  const recovered=saved?.startsWith('t1_')?await reddit.getCommentById(saved as `t1_${string}`).catch(()=>undefined):undefined;
+  const existing=ours??(recovered&&!recovered.removed&&recovered.postId===postId?recovered:undefined);
+  const prompt=existing??await reddit.submitComment({id:postId,text:resultPrompt,runAs:'APP'});
+  await redis.set(key,prompt.id);
+  if(!prompt.stickied)await prompt.distinguish(true);
+  return prompt.id;
+}
 
 app.post('/api/share', async (c) => {
   const user = player();
@@ -69,15 +88,20 @@ app.post('/api/share', async (c) => {
   const key = `${prefix}share:${day}:${user}:${postId}`;
   const existing = await redis.get(key);
   if (existing) return c.json<ShareResponse>({ commentId: existing });
+  const parent=await pinnedResults(postId);
   const claimed = await redis.set(key + ':pending', '1', { nx: true, expiration: new Date(Date.now() + 120_000) });
   if (!claimed) throw new GameError(409, 'Your share is already being sent.');
   const alreadySent = await redis.get(key);
   if (alreadySent) return c.json<ShareResponse>({ commentId: alreadySent });
-  const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+  const comment = await reddit.submitComment({ id: parent, text, runAs: 'USER' });
   await redis.set(key, comment.id);
   return c.json<ShareResponse>({ commentId: comment.id });
 });
 
+async function prepareLogbook(postId: NonNullable<typeof context.postId>){
+  try {await pinnedResults(postId);}
+  catch {console.warn('Score logbook pending for '+postId+'. The next explicit share retries it.');}
+}
 async function dailyPost(day: number) {
   const key = `post:${day}`;
   const saved = await redis.get(key);
@@ -85,12 +109,13 @@ async function dailyPost(day: number) {
   const claimed = await redis.set(key + ':creating', '1', { nx: true, expiration: new Date(Date.now() + 120_000) });
   if (!claimed) throw new GameError(503, 'The daily post is being created. Try again shortly.');
   const goal = goalFor(day);
-  const title = `Tipping Point · ${goal.dateISO} · ${goal.title}`;
+  const title = `First Lantern · ${goal.dateISO} · ${goal.title}`;
   // Recover the link if Reddit accepted a previous submission before Redis saved it.
   const recent = await reddit.getNewPosts({ subredditName: context.subredditName, limit: 25 }).all();
-  const previous = recent.find(p => p.title === title && p.authorName.toLowerCase() === context.appSlug.toLowerCase());
+  const previous = recent.find(p => (p.title === title || p.title === title.replace('First Lantern','Tipping Point')) && p.authorName.toLowerCase() === context.appSlug.toLowerCase());
   const post = previous ?? await reddit.submitCustomPost({ title });
   await redis.set(key, post.url);
+  await prepareLogbook(post.id);
   console.info(`Daily post: ${post.url}`);
   return post.url;
 }
@@ -116,7 +141,8 @@ app.post('/internal/menu/seed', async (c) => {
 });
 
 app.post('/internal/menu/test-create', async (c) => {
-  const post = await reddit.submitCustomPost({ title: 'Tipping Point · moderator test', postData: { test: true } });
+  const post = await reddit.submitCustomPost({ title: 'First Lantern · moderator test', postData: { test: true } });
+  await prepareLogbook(post.id);
   return c.json<UiResponse>({ navigateTo: post.url });
 });
 

@@ -1,6 +1,9 @@
+@layer base {
 .tp-splash {height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:100%;background:var(--panel);}
 .tp-splash header,.tp-splash footer {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;}
 .tp-splash header {border-bottom:1px solid var(--line);}.tp-splash header span,.tp-splash footer p {font:10px var(--mono);color:var(--quiet);}
 .tp-splash .tp-illustration {height:auto;min-height:0;}.tp-splash .tp-harbor {object-position:center 68%;}
 .tp-splash footer {border-top:1px solid var(--line);}.tp-splash .tp-primary {font-size:19px;padding:9px 13px;}
 @media(max-height:250px) { .tp-splash header,.tp-splash footer {padding:4px 10px;}.tp-splash .tp-brand {font-size:19px;}.tp-splash .tp-scene-title {top:8px;}.tp-splash .tp-scene-title h1 {font-size:26px;} }
+
+}

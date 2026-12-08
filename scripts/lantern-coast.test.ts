@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { camera, signalAt, signalX } from '../src/client/game/rendering/pixel.ts';
+import { camera, signalAt, signalX } from '../src/client/game/voxel/framing.ts';
 import { score } from '../src/client/game/rendering/choreography.ts';
 import { resolveCascade } from '../src/shared/cascade.ts';
 

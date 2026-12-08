@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CascadeSceneProps, Goal } from '../../shared/types';
 import { score } from './rendering/choreography';
+import { eventFor } from './rendering/events';
 import { useChimes } from './useChimes';
 import { Harbor } from './Harbor';
 import './cascade.css';
@@ -68,11 +69,12 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
     };
   }, [beat, final, index, last, paused, hidden, onDone]);
   const crossed = resolution.tipped && beat.joined >= target && players > 0;
-  const firstCrossing = crossed && index > 0 && beats[index - 1]?.kind === 'hold';
-  const sound = useChimes(
+  useChimes(
     beat.kind === 'wave' ? beat.step : null,
-    firstCrossing,
-    paused || hidden || reduced
+    final ? resolution.tipped : null,
+    personal,
+    paused || hidden || reduced,
+    eventFor(goal)[0]
   );
   const label = final
     ? resolution.tipped
@@ -98,6 +100,7 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
           joined={beat.joined}
           players={players}
           tipped={crossed}
+          critical={beat.kind === 'hold'}
           personal={personal}
           paused={paused || reduced || hidden}
         />
@@ -105,25 +108,23 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
         <span className="coast-tide" aria-label={`Goal target: ${target} of ${players}`}>
           Tip mark · {target}/{players}
         </span>
-        {final && mine?.pivotal && <strong className="coast-stamp">You tipped it</strong>}
+        {final && (
+          <strong className={resolution.tipped ? 'coast-stamp is-tip' : 'coast-stamp is-fizzle'}>
+            <i aria-hidden="true" />
+            {resolution.tipped ? 'Tipped!' : 'Fizzled'}
+            {mine?.pivotal && <small>You tipped it</small>}
+          </strong>
+        )}
       </div>
       <div className="tp-scene-strip">
         <span className="tp-lamp" aria-hidden="true" />
         <span aria-live="polite">
-          <b>{label}</b> · {beat.joined}/{players} joined{personal ? ' · Your lantern' : ''}
+          <b>{label}</b> · {beat.joined}/{players} joined
+          {final && !resolution.tipped && target > beat.joined ? ` · ${target - beat.joined} short` : ''}
+          {personal ? ' · Your lantern' : ''}
         </span>
         {!reduced && (
           <div className="coast-controls">
-            {sound.available && (
-              <button
-                type="button"
-                className="tp-text-button"
-                aria-pressed={sound.enabled}
-                onClick={sound.toggle}
-              >
-                Sound {sound.enabled ? 'on' : 'off'}
-              </button>
-            )}
             {final ? (
               <button className="tp-text-button" onClick={restart}>
                 Replay Cascade
