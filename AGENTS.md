@@ -92,17 +92,18 @@ Two people: **Lunatic5202** (heavier side; works with Astra) and **psycocodes**.
 ### Shared contract (`src/shared/types.ts`; Lunatic re-freezes it by 02:50 and is the only one who edits it after that)
 ```ts
 type Goal = { day: number; dateISO: string; title: string; flavor: string; tipBarPct: number };
-type Wave = { wave: number; joined: number };                       // cumulative Joiners after each Wave
-type Resolution = { day: number; players: number; townsfolk: number; joined: number; tipBarPct: number;
-                    tipped: boolean; waves: Wave[]; thresholdHistogram: number[] /* 11 buckets: 0,10..100 */ };
-type MyOutcome = { threshold: number; joined: boolean; joinWave: number | null; pivotal: boolean; delta: number };
+// Names match src/shared/types.ts as of 4a341b2 ("step" = a Wave). PRD additions are marked NEW.
+type CascadeStep = { step: number; joined: number };               // cumulative Joiners after each Wave
+type Resolution = { day: number; players: number; townsfolk: number /* NEW */; joined: number; tipBarPct: number /* NEW */;
+                    tipped: boolean; steps: CascadeStep[]; thresholdHistogram: number[] /* 11 buckets: 0,10..100 */ };
+type MyOutcome = { threshold: number; joined: boolean; joinStep: number | null; pivotal: boolean /* NEW */; delta: number };
 type Mood = 'cautious' | 'bold' | 'split';
 type UserStats = { streak: number; points: number; played: number };
-type InitResponse = { today: Goal; myThreshold: number | null; commitments: number; mood: Mood; resetAtISO: string;
+type InitResponse = { today: Goal; myThreshold: number | null; commitments: number; mood: Mood /* NEW */; resetAtISO: string;
                       yesterday: { goal: Goal; resolution: Resolution; mine: MyOutcome | null } | null;
                       username: string | null; stats: UserStats };
 // GET  /api/init     → InitResponse
-// POST /api/commit   { day, threshold: 0|10|…|100 } → { commitments: number; stats: UserStats; forecast: Resolution; mine: MyOutcome }
+// POST /api/commit   { day, threshold: 0|10|…|100 } → { commitments: number; stats, forecast: Resolution, mine: MyOutcome /* NEW */ }
 // POST /api/share    { day } → { commentId: string }            // runAs USER, only on tap
 type CascadeSceneProps = { resolution: Resolution; mine: MyOutcome | null; onDone?: () => void };
 ```
