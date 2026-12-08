@@ -52,7 +52,11 @@ export function gameStore(db: Storage, currentDay = utcDay, prefix = '') {
       if (day >= today) continue;
       const entry: Participation = JSON.parse(raw);
       if (!entry.outcome) {
-        entry.outcome = outcomeFor(await resolvePast(day), entry.threshold);
+        const resolution = await resolvePast(day);
+        const final = await thresholdFor(day, user);
+        if (final === null) throw new Error('Missing Commitment for a participation record');
+        entry.threshold = final;
+        entry.outcome = outcomeFor(resolution, final);
         await db.set(`${prefix}outcome:${day}:${user}`, JSON.stringify(entry.outcome), { nx: true });
         await db.hSet(key, { [date]: JSON.stringify(entry) });
       }
@@ -92,10 +96,10 @@ export function gameStore(db: Storage, currentDay = utcDay, prefix = '') {
 
   async function init(user: string | undefined, username: string | undefined): Promise<InitResponse> {
     const day = currentDay();
-    const [current, yesterday, stats, previous] = await Promise.all([
+    const [current, yesterday, stats] = await Promise.all([
       crowd(day), resolvePast(day - 1), statsFor(user, day),
-      user ? db.hGet(`${prefix}commit:${day - 1}`, user) : undefined,
     ]);
+    const previous = user ? await thresholdFor(day - 1, user) : null;
     return {
       today: current.goal, commitments: current.thresholds.length,
       mood: crowdMood([...current.townsfolk, ...current.thresholds]),

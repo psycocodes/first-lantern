@@ -6,6 +6,6 @@ createRoot(document.getElementById('root')!).render(
   <main>
     <h1>Tipping Point</h1>
     <p>How many others have to join before you will?</p>
-    <button onClick={event => requestExpandedMode(event.nativeEvent, 'game')}>Watch an example Cascade</button>
+    <button onClick={event => requestExpandedMode(event.nativeEvent, 'game')}>Watch the latest Cascade</button>
   </main>
 );
