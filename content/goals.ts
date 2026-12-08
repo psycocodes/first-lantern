@@ -1,0 +1,16 @@
+export const goals = [
+  { title: 'Light the lanterns on the hill', flavor: 'The path appears one window at a time.', tipBarPct: 50 },
+  { title: 'Raise the barn before the storm', flavor: 'Someone has to lift the first beam.', tipBarPct: 60 },
+  { title: 'Ring the harbor bells', flavor: 'Carry the sound out past the fog.', tipBarPct: 40 },
+  { title: 'Unroll the great night market', flavor: 'One stall opens. Will the square follow?', tipBarPct: 50 },
+  { title: 'Float the paper fleet', flavor: 'Fold a boat and meet the others at the river.', tipBarPct: 60 },
+  { title: 'Wake the clock tower', flavor: 'The town has slept through three chimes.', tipBarPct: 70 },
+  { title: 'Lay the orchard path', flavor: 'Leave a stepping stone under the apple trees.', tipBarPct: 40 },
+  { title: 'Unfurl the bridge banners', flavor: 'Let every crossing catch a little wind.', tipBarPct: 50 },
+  { title: 'Set a place at the long table', flavor: 'The first chair is always the hardest to fill.', tipBarPct: 50 },
+  { title: 'Turn the old waterwheel', flavor: 'A little push could wake the mill.', tipBarPct: 60 },
+  { title: 'Sing the ferry home', flavor: 'The ferryman knows the chorus.', tipBarPct: 40 },
+  { title: 'Lift the observatory roof', flavor: 'Tonight the whole hill can see Saturn.', tipBarPct: 70 },
+  { title: 'Hang the winter garlands', flavor: 'Join the two ends of the lane.', tipBarPct: 50 },
+  { title: 'Send up the first kite', flavor: 'There is room for a whole skyful.', tipBarPct: 60 },
+];

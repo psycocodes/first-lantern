@@ -1,0 +1,7 @@
+.tp-cascade { display: grid; gap: .5rem; justify-items: center; max-width: 100%; }
+.tp-cascade p { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.tp-dominoes { width: min(100%, 18rem); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; justify-items: center; padding: .3rem .6rem; }
+.tp-dominoes i { width: .54rem; height: 1.05rem; border-radius: .15rem; background: #805323; box-shadow: inset 0 -.43rem #563516; transform-origin: 85% 95%; transition: transform .26s ease-in, background .26s; }
+.tp-dominoes .fallen { transform: rotate(68deg); background: #367153; box-shadow: inset 0 -.43rem #254e38; }
+.tp-wave-list { padding: 0; margin: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .75rem; font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { .tp-dominoes i { transition: none; } }

@@ -25,6 +25,24 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/seed",
+        "location": "subreddit",
+        "label": "Seed Cascade history"
+      },
+      {
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/test-create",
+        "location": "subreddit",
+        "label": "Create a Tipping Point test post"
+      },
+      {
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/resolve",
+        "location": "post",
+        "label": "Resolve now (test)"
       }
     ]
   },
@@ -34,5 +52,23 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ],
+      "enable": true,
+      "scope": "user"
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "reset": {
+        "cron": "0 0 * * *",
+        "endpoint": "/internal/cron/reset"
+      }
+    }
   }
 }
