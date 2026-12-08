@@ -116,6 +116,22 @@ The server writes `resolved:{day}` exactly once. Guard it with a set-if-absent l
 ### Git
 Work trunk-based on `main` with short `lunatic/*` and `psyco/*` branches, and merge **every ~45 min**. Never force-push `main`. Only Lunatic touches `package.json` and `devvit.json`.
 
+## Submission checklist (from the official Rules page, checked 02:47 IST)
+| Requirement | Status | Owner |
+|---|---|---|
+| Built on Devvit Web (Interactive Post). React is one of the allowed web stacks | ✅ React + Hono + Redis on Devvit Web 0.15.7 | — |
+| App listing link `developers.reddit.com/apps/{app-name}`, created by `devvit upload` | ⏳ waiting on Reddit login | Lunatic |
+| Test subreddit that is **public with fewer than 200 members**, or one with [devvit-dev-bot](https://developers.reddit.com/apps/devvit-dev-bot) installed so admins can join | ⏳ | Lunatic |
+| Link to a post running the game, in that subreddit | ⏳ seed history first so a Cascade shows on first open | Lunatic |
+| **Detailed `README.md` in the repo root** that describes the game and how to play | ✅ `0a4ef4d` | psycocodes |
+| Text description of features and functionality (Devpost form) | ✅ draft in `docs/devpost.md` | psycocodes |
+| Optional: **demo video under 1 minute**, public on YouTube or Vimeo, showing the game running on Reddit. Judges may score from the text, images and video alone | ⏳ record after the post is live | psycocodes |
+| Optional: public repo link | ✅ https://github.com/psycocodes/tipping-point is public | — |
+| Optional: [feedback survey](https://docs.google.com/forms/d/e/1FAIpQLSf7h7l0ARiuzSEYYE0CNryT-4paovdUJRj96ifqNw8RK1Dr1g/viewform), one per person, with actionable SDK and docs comments | ⏳ both of us, in the buffer | both |
+| A single team Representative submits on Devpost; all materials in English | ⏳ | psycocodes |
+| Follow the Devvit Rules; use only assets we own (no third-party fonts or images) | ✅ system fonts, CSS only | both |
+| Bonus Reddit features: comments ✅, streaks ✅, flair ✗ (cut), snoovatars ✗ | — | — |
+
 ## Timeline (IST, Dec 9)
 | Time | Checkpoint |
 |---|---|
