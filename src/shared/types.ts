@@ -15,6 +15,8 @@ export type CascadeStep = {
 export type Resolution = {
   day: number;
   players: number;
+  townsfolk: number;
+  tipBarPct: number;
   joined: number;
   tipped: boolean;
   steps: CascadeStep[];
@@ -26,8 +28,11 @@ export type MyOutcome = {
   threshold: number;
   joined: boolean;
   joinStep: number | null;
+  pivotal: boolean;
   delta: number;
 };
+
+export type Mood = 'cautious' | 'bold' | 'split';
 
 export type UserStats = { streak: number; points: number; played: number };
 
@@ -35,6 +40,7 @@ export type InitResponse = {
   today: Goal;
   myThreshold: number | null;
   commitments: number;
+  mood: Mood;
   resetAtISO: string;
   yesterday: { goal: Goal; resolution: Resolution; mine: MyOutcome | null } | null;
   username: string | null;
@@ -43,11 +49,16 @@ export type InitResponse = {
 
 export type CommitRequest = {
   day: number;
-  /** A whole percentage from 0 through 100. */
+  /** A percentage from 0 through 100, in steps of ten. */
   threshold: number;
 };
 
-export type CommitResponse = { commitments: number };
+export type CommitResponse = {
+  commitments: number;
+  stats: UserStats;
+  forecast: Resolution;
+  mine: MyOutcome;
+};
 export type ShareRequest = { day: number };
 export type ShareResponse = { commentId: string };
 

@@ -5,7 +5,7 @@ import './preview.css';
 
 // Example Thresholds: 0%, 20%, 40%, 60%, 80%, 100%.
 const example: Resolution = {
-  day: 1, players: 6, joined: 6, tipped: true,
+  day: 1, players: 6, townsfolk: 6, tipBarPct: 50, joined: 6, tipped: true,
   steps: Array.from({ length: 6 }, (_, index) => ({ step: index + 1, joined: index + 1 })),
   thresholdHistogram: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
 };
