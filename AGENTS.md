@@ -42,8 +42,14 @@ https://redditgameofday2026.devpost.com/
 
 Each day there is one **Goal**. Each player sets one **Threshold**: *"I'll join today's Goal only if at least X% of the others do."* At **Reset**, the community's Thresholds resolve like dominoes: everyone at 0% joins, which may push the joined share past the next player's Threshold, and so on until the chain stops. You watch the **Cascade** animate. It can end in a full pile-in (**Tipped**) or in almost nothing (**Fizzled**), and one low-Threshold player can start the chain.
 
-- **Resolution:** this is Granovetter's threshold model, as a pure function in `src/shared/cascade.ts`. Sort the Thresholds. Repeatedly let in every player whose Threshold ≤ joined/(N−1), until nothing changes. Record each step so the animation can replay it.
-- **Scoring:** **Joiners** gain points if the Goal Tipped and lose points if it Fizzled. *(Pending grill: what "Tipped" means, and what Holdouts score.)*
+> **The full spec and every settled decision are in `PRD.md`. If anything here disagrees with it, PRD.md wins.**
+
+- **Resolution:** this is Granovetter's threshold model, as a pure function in `src/shared/cascade.ts`. Sort the Thresholds. In each Wave, let in every player whose Threshold ≤ joined/(N−1) × 100, and stop when a Wave adds nobody. Record every Wave for the replay. Pivotal means re-running the resolver without a given Joiner flips the result from Tipped to Fizzled.
+- **Scoring:**
+  - Joiner: +10 if Tipped, −10 if Fizzled.
+  - Holdout: −5 if Tipped, +5 if Fizzled.
+  - Pivotal: an extra +15.
+- **Crowd:** about 40 date-seeded Townsfolk with a bimodal mix of Thresholds. Tune it so they stall one Wave short on about 50% of days, which leaves room for real players to be Pivotal.
 - **The daily loop:** commit today → come back after Reset → watch yesterday's Cascade → see your outcome → commit to the new Goal. The game is played across Reset, and that delay is what brings people back.
 - **Reddit-y hooks:**
   - A spoiler-safe comment such as `🁢 Day 12 · I held at 40% · it TIPPED at step 7`.
@@ -86,21 +92,22 @@ Two people: **Lunatic5202** (heavier side; works with Astra) and **psycocodes**.
 ### Shared contract (`src/shared/types.ts`; Lunatic re-freezes it by 02:50 and is the only one who edits it after that)
 ```ts
 type Goal = { day: number; dateISO: string; title: string; flavor: string; tipBarPct: number };
-type CascadeStep = { step: number; joined: number };                // cumulative joiners after each wave
-type Resolution = { day: number; players: number; joined: number; tipped: boolean; steps: CascadeStep[];
-                    thresholdHistogram: number[] /* 11 buckets: 0,10..100 */ };
-type MyOutcome = { threshold: number; joined: boolean; joinStep: number | null; delta: number };
+type Wave = { wave: number; joined: number };                       // cumulative Joiners after each Wave
+type Resolution = { day: number; players: number; townsfolk: number; joined: number; tipBarPct: number;
+                    tipped: boolean; waves: Wave[]; thresholdHistogram: number[] /* 11 buckets: 0,10..100 */ };
+type MyOutcome = { threshold: number; joined: boolean; joinWave: number | null; pivotal: boolean; delta: number };
+type Mood = 'cautious' | 'bold' | 'split';
 type UserStats = { streak: number; points: number; played: number };
-type InitResponse = { today: Goal; myThreshold: number | null; commitments: number; resetAtISO: string;
+type InitResponse = { today: Goal; myThreshold: number | null; commitments: number; mood: Mood; resetAtISO: string;
                       yesterday: { goal: Goal; resolution: Resolution; mine: MyOutcome | null } | null;
                       username: string | null; stats: UserStats };
-// GET  /api/init   → InitResponse
-// POST /api/commit { day, threshold: 0..100 } → { commitments: number }
-// POST /api/share  { day } → { commentId: string }
+// GET  /api/init     → InitResponse
+// POST /api/commit   { day, threshold: 0|10|…|100 } → { commitments: number; stats: UserStats; forecast: Resolution; mine: MyOutcome }
+// POST /api/share    { day } → { commentId: string }            // runAs USER, only on tap
 type CascadeSceneProps = { resolution: Resolution; mine: MyOutcome | null; onDone?: () => void };
 ```
 **Redis keys:**
-- `commit:{day}` → hash(userId → threshold)
+- `commit:{day}` → hash(userId → threshold). Townsfolk are generated from the date seed and never stored.
 - `resolved:{day}` → Resolution JSON
 - `outcome:{day}:{userId}` → MyOutcome JSON
 - `stats:{userId}` → hash(streak, points, played, lastDay)
