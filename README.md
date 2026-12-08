@@ -20,7 +20,7 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 - **Forecast and Mood.** Before Reset you see the commitment count and a one-word Mood (cautious, bold, or split). After you Commit you also see the Forecast. Nobody ever sees the exact spread of Thresholds.
 - **Pivotal bonus.** If the Goal would have Fizzled without you, you get +15 and the credit for tipping it.
 - **Streaks.** Your Streak counts consecutive days with a Commitment, whatever the outcome.
-- **Share.** One tap posts a spoiler-safe comment as you, such as `🁢 Day 12 · held at 40% · Tipped · I was domino #3`. Nothing is ever posted without that tap.
+- **Share.** One tap posts a spoiler-safe comment as you, such as `🁢 Day 12 · held at 40% · Tipped · joined at wave 3`. Nothing is ever posted without that tap.
 
 ## Scoring
 
