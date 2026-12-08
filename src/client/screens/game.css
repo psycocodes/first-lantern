@@ -1,6 +1,6 @@
 .tp-game {
   height: 100%; overflow-y: auto; padding: 1rem clamp(1rem, 4vw, 2rem) 1.25rem;
-  display: grid; align-content: start; justify-items: center; gap: 1rem; text-align: center;
+  display: grid; align-content: start; justify-items: center; gap: .8rem; text-align: center;
   max-width: 34rem; margin: 0 auto;
 }
 .tp-center { align-content: center; }
@@ -8,7 +8,9 @@
 .tp-yesterday { padding-bottom: .9rem; border-bottom: 1px dashed var(--line); }
 .tp-outcome { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tp-today h1 { font-size: clamp(1.45rem, 6vw, 2.2rem); }
-.tp-rule { font-family: var(--serif); font-style: italic; max-width: 30ch; }
+.tp-rule { font-family: var(--serif); font-style: italic; max-width: 42ch; }
+/* CascadeScene's replay/pause button ships unstyled. */
+.tp-cascade button { padding: .3rem .9rem; min-height: 32px; border: 0; border-radius: 2rem; background: transparent; color: var(--moss); box-shadow: inset 0 0 0 1.5px var(--moss); font: 600 .8rem var(--sans); cursor: pointer; }
 
 .tp-picker { width: 100%; display: grid; gap: .35rem; }
 .tp-picker b { font: 700 1.6rem var(--serif); color: var(--moss); font-variant-numeric: tabular-nums; }
@@ -18,3 +20,4 @@
 
 .tp-forecast { padding: .7rem 1rem; border-radius: .75rem; background: var(--paper-deep); }
 .tp-actions { display: grid; justify-items: center; gap: .4rem; }
+@media (max-height: 760px) { .tp-game { gap: .55rem; padding-top: .6rem; } .tp-game section { gap: .3rem; } .tp-yesterday { padding-bottom: .55rem; } }

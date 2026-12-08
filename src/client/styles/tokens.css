@@ -5,7 +5,7 @@
   --ink: #292b23;
   --ink-soft: #5b5a4b;
   --moss: #334c3b;
-  --ember: #b5532a;
+  --ember: #9e4522; /* 4.85:1 on paper-deep */
   --line: #d6c8a5;
   --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
   --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -19,11 +19,11 @@ h1, h2 { margin: 0; font-family: var(--serif); font-weight: 700; line-height: 1.
 p { margin: 0; }
 
 .tp-btn { padding: .7rem 1.4rem; border: 0; border-radius: 2rem; background: var(--moss); color: #fff; font: 600 1rem var(--sans); cursor: pointer; min-height: 44px; }
-.tp-btn:disabled { opacity: .55; cursor: default; }
+.tp-btn:disabled { background: var(--paper-deep); color: var(--ink-soft); cursor: default; }
 .tp-btn.ghost { background: transparent; color: var(--moss); box-shadow: inset 0 0 0 2px var(--moss); }
 :focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
 
-.tp-kicker { font: 600 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.tp-kicker { font: 600 .72rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); text-wrap: balance; }
 .tp-muted { color: var(--ink-soft); font-size: .9rem; }
 .tp-error { color: var(--ember); }
 .tp-tipped { color: var(--moss); }
