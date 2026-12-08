@@ -38,7 +38,7 @@ https://redditgameofday2026.devpost.com/
 - **Not running on Reddit:** the game can't place.
 
 ## The game: Tipping Point (crowd threshold cascade)
-> **Pivot (02:23 IST):** the balance-beam puzzle is **dropped**. `src/shared/types.ts` still describes the beam, so Lunatic must rewrite it to the contract below.
+> **Pivot (02:23 IST):** Tipping Point uses the crowd threshold Cascade. The shipped screen contract is in `src/shared/types.ts`.
 
 Each day there is one **Goal**. Each player sets one **Threshold**: *"I'll join today's Goal only if at least X% of the others do."* At **Reset**, the community's Thresholds resolve like dominoes: everyone at 0% joins, which may push the joined share past the next player's Threshold, and so on until the chain stops. You watch the **Cascade** animate. It can end in a full pile-in (**Tipped**) or in almost nothing (**Fizzled**), and one low-Threshold player can start the chain.
 
@@ -55,7 +55,7 @@ Each day there is one **Goal**. Each player sets one **Threshold**: *"I'll join 
   - A spoiler-safe comment such as `🁢 Day 12 · I held at 40% · it TIPPED at step 7`.
   - "Who started it" credit for the first domino. Show usernames only with the player's consent.
   - Streaks.
-  - Optional flair such as "First Domino".
+  - Flair is out of scope for this submission.
 
 ### How to make it better (in priority order, only after the core works)
 1. **The Cascade animation is the product.** Dominoes or people standing up one by one, building in pace, with a held beat before tip/fizzle. Feel beats features.
@@ -66,30 +66,26 @@ Each day there is one **Goal**. Each player sets one **Threshold**: *"I'll join 
 6. **Accessibility:** the slider is keyboard and tap friendly, contrast ≥ 4.5:1, and reduced motion swaps the animation for a step list.
 
 ## Workstream split
-Two people: **Lunatic5202** (heavier side; works with Astra) and **psycocodes**. Split is by **directory ownership**, so there are no merge conflicts. Ask the owner before you touch a file you don't own.
 
-### Lunatic5202: platform, cascade engine, content, Reddit loops (heavy)
-**Owns:** `devvit.json`, `package.json` and the lockfile, `src/server/**`, `src/shared/**`, `src/client/game/**`, `scripts/**`, `content/**`.
-- **Now:** rewrite `src/shared/types.ts` to the contract below and re-freeze it by **02:50**. Get the skeleton post live.
-- **Core:**
-  - `src/shared/cascade.ts`: a pure resolver that returns the steps, plus a unit check.
-  - `POST /api/commit`: one Commitment per user per day; it can be changed until Reset.
-  - `GET /api/init`.
-  - Resolve at Reset through the scheduler `/internal/cron/reset` (`0 0 * * *` UTC). **Also resolve lazily on the first read after Reset**, so the demo never depends on cron.
-- **Cascade scene** in `src/client/game/`: `<CascadeScene resolution mine? />` replays the steps.
-- **Content:** at least 14 Goals in `content/goals.ts`, picked by date (`goals[dayIndex % n]`).
-- **Reddit loops:** `/api/share` → `reddit.submitComment`, streaks, optional flair, and a daily post through `reddit.submitCustomPost` on Reset.
-- **Crowd seeding:** see the open grill question. The demo subreddit will have few players.
+Lunatic5202 takes the larger engineering and release workload. psycocodes can build the player-facing shell in parallel. The API and replay component are already on `main`.
 
-### psycocodes: app shell, screens, visual identity, submission
-**Owns:** `src/client/` **except** `src/client/game/**`. That is the shell/App, `screens/`, `styles/`, `components/`, `api.ts` (a typed fetch with a **mock mode**), and `README.md`.
-- **Splash screen:** today's Goal, the commitment count, your streak, and an entry to the Threshold picker. It opens expanded via `requestExpandedMode(event, 'game')`, which must be called synchronously from the click.
-- **Threshold picker:** one slider or dial from 0 to 100%. Show copy that explains the gamble in a single line.
-- **Result card** (one screen): it hosts `<CascadeScene>` for yesterday, your outcome and points, your streak, share, and "Commit to today's Goal".
-- **Visual identity:** colour and type tokens, and a responsive layout at 360px inline, desktop inline, and expanded. Respect reduced motion.
-- **Devpost:** draft by 03:45, then screenshots or a GIF, the write-up, and the final edit. Also fill in the feedback survey.
+| Owner | Workstream and files | Status and next handoff | Done when |
+| --- | --- | --- | --- |
+| **Lunatic5202** | Game rules, daily Goals and crowd calibration. Owns `src/shared/**`, `content/**` and `scripts/**`. | Shared types shipped in `d68b8ff`. Resolver, pivotal scoring, 14 Goals and the 60-day calibration check shipped in `18aa693`. | The tests pass for waves, payouts and the agreed simulation targets. |
+| **Lunatic5202** | Devvit, Redis and Reddit integration. Owns `devvit.json`, package files, build configuration and `src/server/**`. | Init, Commit, Forecast, share, daily and lazy Reset, history seeding, and moderator test controls are on `main`. Next handoff is the app listing, public subreddit and exact post permalink. Reddit account authorization is pending. | A second account can commit, edit and reopen the public post. A moderator test Reset produces one scored result. |
+| **Lunatic5202** | Cascade replay. Owns `src/client/game/**`. | Named export `CascadeScene` is ready, including autoplay, pause, replay and the reduced-motion wave list. Verify it inside the merged result screen. | Yesterday’s Cascade is visible on the first open, and replay works in expanded mode. |
+| **psycocodes** | Player experience. Owns `src/client/**` outside `src/client/game/**`, including the two HTML entrypoints, screens, API wrapper, components and styles. | **Start now.** Connect splash → expanded picker → Commit → Forecast. Render yesterday’s result, points, streak and Share. Use mock responses while Reddit login is pending. | At 360px inline, desktop inline and expanded, a player can understand the Goal, commit in steps of 10%, and see the Forecast. |
+| **psycocodes** | Submission. Owns root `README.md`, Devpost draft, screenshots and final submission. | **Start now.** Draft how to play and the feature description. Insert the three verified Reddit links when Lunatic hands them over. | The detailed README is on `main`, and the Devpost entry is submitted by the 07:15 IST team stop. |
 
-### Shared contract (`src/shared/types.ts`; Lunatic re-freezes it by 02:50 and is the only one who edits it after that)
+### Handoff for the screens
+
+1. Pull `main`. Import the API types from `src/shared/types.ts` and the named `CascadeScene` export from `src/client/game/CascadeScene.tsx`. Keep shell work on `psyco/*` and engine or deployment work on `lunatic/*`.
+2. Fetch `GET /api/init` on open. `commitments` counts real players. `myThreshold === null` means the player has yet to commit. Zero is a valid Threshold. Render the replay with `resolution={yesterday.resolution}` and `mine={yesterday.mine}` when yesterday exists.
+3. Send `POST /api/commit` with today's `day` and a `threshold` in steps of ten. Reuse this route for edits. Render the returned Forecast verdict and personal outcome. The full wave list and histogram become available at Reset.
+4. Call `POST /api/share` only from the player's Share action. Use the result day when sharing a resolved outcome. Open expanded mode synchronously from the splash button click.
+5. Lunatic verifies the integrated flow on Reddit and supplies the links. psycocodes verifies the final screens and submits the entry. The existing IST checkpoints below apply to both owners.
+
+### Shared contract (shipped on main, owned by Lunatic5202)
 ```ts
 type Goal = { day: number; dateISO: string; title: string; flavor: string; tipBarPct: number };
 // Names match src/shared/types.ts as of 4a341b2 ("step" = a Wave). PRD additions are marked NEW.
@@ -111,7 +107,7 @@ type CascadeSceneProps = { resolution: Resolution; mine: MyOutcome | null; onDon
 - `commit:{day}` → hash(userId → threshold). Townsfolk are generated from the date seed and never stored.
 - `resolved:{day}` → Resolution JSON
 - `outcome:{day}:{userId}` → MyOutcome JSON
-- `stats:{userId}` → hash(streak, points, played, lastDay)
+- `stats:{userId}` → participation and scoring receipt per UTC day, used to derive streak, points and days played.
 
 The server writes `resolved:{day}` exactly once. Guard it with a set-if-absent lock.
 
