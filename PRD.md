@@ -1,4 +1,4 @@
-# PRD: Tipping Point (final, 02:35 IST Dec 9)
+# PRD: First Lantern (final, 02:35 IST Dec 9)
 
 This document came out of a two-agent grilling: a designer and a skeptical judge. Terms follow `GLOSSARY.md`. Engineering ownership is in `AGENTS.md`, which Lunatic finalizes.
 

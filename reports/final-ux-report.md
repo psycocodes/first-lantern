@@ -1,4 +1,4 @@
-# Tipping Point: final UX report and Lunatic handoff
+# First Lantern: final UX report and Lunatic handoff
 
 Prepared 9 December 2026. This consolidates the three existing research notes; it is a design recommendation, not a claim that these changes are implemented or tested on Reddit. Astra owns the visual treatment. Lunatic owns replay, server integration and the sound investigation below. PRD.md remains the authority for game rules.
 
@@ -96,7 +96,7 @@ Use the Commitment count and coarse Mood for anticipation. Keep the exact pre-Re
 
 Share resolved results, for example:
 
-> Tipping Point · Day 12 · Held at 40% · Tipped · Joined in Wave 3 · +10 pts
+> First Lantern · Day 12 · Held at 40% · Tipped · Joined in Wave 3 · +10 pts
 
 Add Pivotal only when the resolver says so. Avoid a fabricated sequential “domino #14”: the API records Waves, and multiple Joiners can join simultaneously. “23 people stood because you did” and “two more would have tipped it” require separate counterfactual evidence; the joined-count gap alone does not establish them.
 
@@ -189,4 +189,4 @@ Use one new player and one returning player if available. Ask without coaching:
 5. “Are these all human players?” Expected: no; labelled Townsfolk are included.
 6. “What will this Share button do?” Expected: post the disclosed result comment only after an explicit action.
 
-Record misunderstandings and fix the first point of confusion. Do not infer usability from attractive screenshots alone. The ten-second Commit and two-second visible-Cascade goals come from our PRD, not a universal research threshold. No retention uplift, mascot benefit or audio engagement improvement has been measured for Tipping Point. This handoff is complete as documentation; live implementation and Reddit validation remain with the named owners.
+Record misunderstandings and fix the first point of confusion. Do not infer usability from attractive screenshots alone. The ten-second Commit and two-second visible-Cascade goals come from our PRD, not a universal research threshold. No retention uplift, mascot benefit or audio engagement improvement has been measured for First Lantern. This handoff is complete as documentation; live implementation and Reddit validation remain with the named owners.

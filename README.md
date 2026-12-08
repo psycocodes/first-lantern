@@ -1,4 +1,4 @@
-# Tipping Point
+# First Lantern
 
 **Pick how many others must join before you do. Brave picks start avalanches.**
 

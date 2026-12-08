@@ -1,4 +1,6 @@
-# AGENTS.md: Tipping Point
+# AGENTS.md: First Lantern
+
+**Brand rename:** The project is now First Lantern; GitHub is `psycocodes/first-lantern`. Before changing UI branding, Reddit metadata or audio, read `docs/first-lantern-handoff.md` for ownership and completion checks.
 
 Read this before you touch the repo. It is the single source of truth for the hackathon rules, the game idea, who owns what, and the plan for the rest of the night. The domain vocabulary is defined in `GLOSSARY.md`, and you should use those terms.
 
@@ -37,8 +39,8 @@ https://redditgameofday2026.devpost.com/
 - **Common ideas:** trivia, platformers, space shooters, collaborative storytelling, clones, and plain "guess the average" crowd games. Before building, search r/GamesOnReddit for threshold or cascade games.
 - **Not running on Reddit:** the game can't place.
 
-## The game: Tipping Point (crowd threshold cascade)
-> **Pivot (02:23 IST):** Tipping Point uses the crowd threshold Cascade. The shipped screen contract is in `src/shared/types.ts`.
+## The game: First Lantern (crowd threshold cascade)
+> **Pivot (02:23 IST):** First Lantern uses the crowd threshold Cascade. The shipped screen contract is in `src/shared/types.ts`.
 
 Each day there is one **Goal**. Each player sets one **Threshold**: *"I'll join today's Goal only if at least X% of the others do."* At **Reset**, the community's Thresholds resolve like dominoes: everyone at 0% joins, which may push the joined share past the next player's Threshold, and so on until the chain stops. You watch the **Cascade** animate. It can end in a full pile-in (**Tipped**) or in almost nothing (**Fizzled**), and one low-Threshold player can start the chain.
 
@@ -126,7 +128,7 @@ Work trunk-based on `main` with short `lunatic/*` and `psyco/*` branches, and me
 | **Detailed `README.md` in the repo root** that describes the game and how to play | ✅ `0a4ef4d` | psycocodes |
 | Text description of features and functionality (Devpost form) | ✅ draft in `docs/devpost.md` | psycocodes |
 | Optional: **demo video under 1 minute**, public on YouTube or Vimeo, showing the game running on Reddit. Judges may score from the text, images and video alone | ⏳ record after the post is live | psycocodes |
-| Optional: public repo link | ✅ https://github.com/psycocodes/tipping-point is public | — |
+| Optional: public repo link | ✅ https://github.com/psycocodes/first-lantern is public | — |
 | Optional: [feedback survey](https://docs.google.com/forms/d/e/1FAIpQLSf7h7l0ARiuzSEYYE0CNryT-4paovdUJRj96ifqNw8RK1Dr1g/viewform), one per person, with actionable SDK and docs comments | ⏳ both of us, in the buffer | both |
 | A single team Representative submits on Devpost; all materials in English | ⏳ | psycocodes |
 | Follow the Devvit Rules; use only assets we own (no third-party fonts or images) | ✅ system fonts, CSS only | both |

@@ -1,4 +1,4 @@
-# Tipping Point: Devpost submission
+# First Lantern: Devpost submission
 
 - App listing: <APP_LISTING_URL>
 - Subreddit: <SUBREDDIT_URL>
@@ -51,7 +51,7 @@ At Reset (00:00 UTC) every Commitment resolves at once. Everyone at 0% joins. If
 - The waiting period in a daily game needs something in it. A partial, honest preview kept the waiting from feeling empty.
 - Splitting work by directory, rather than by feature, avoided merge conflicts in a team of two working against a hard deadline.
 
-## What's next for Tipping Point
+## What's next for First Lantern
 
 - Flair for First Dominoes and Pivotal players.
 - Goals written by the community, with harder tip bars on weekends.
