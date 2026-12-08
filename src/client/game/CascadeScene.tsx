@@ -1,87 +1,62 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { CSSProperties } from 'react';
-import type { CascadeSceneProps } from '../../shared/types';
+import { useEffect, useRef, useState } from 'react';
+import type { CascadeSceneProps, Goal } from '../../shared/types';
+import { Harbor } from './Harbor';
 import './cascade.css';
 
-const motionQuery = '(prefers-reduced-motion: reduce)';
-function subscribeMotion(change: () => void) {
-  const query = window.matchMedia(motionQuery);
-  query.addEventListener('change', change);
-  return () => query.removeEventListener('change', change);
+export function goalDate(iso: string) {
+  return new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 }
 
-export function CascadeScene(props: CascadeSceneProps) {
+export function StageTitle({ label, goal }: { label: string; goal: Goal }) {
+  return <div className="tp-scene-title"><span>{label} / {goalDate(goal.dateISO)}</span><h1>{goal.title}</h1></div>;
+}
+
+type ReplayProps = CascadeSceneProps & { goal?: Goal };
+export function CascadeScene(props: ReplayProps) {
   return <Replay key={props.resolution.day} {...props} />;
 }
 
-function Replay({ resolution, mine, onDone }: CascadeSceneProps) {
-  const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia(motionQuery).matches, () => true);
+function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
+  const { steps, players, townsfolk } = resolution;
   const [wave, setWave] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const done = useRef(onDone);
   const notified = useRef(false);
   useEffect(() => { done.current = onDone; }, [onDone]);
-  const { steps, players, townsfolk, tipBarPct } = resolution;
-  const finished = reduced || wave > steps.length || steps.length === 0;
-  const step = steps[wave - 1];
-  const joined = finished ? resolution.joined : (step?.joined ?? 0);
-  const target = Math.ceil(players * tipBarPct / 100);
-  const realPlayers = players - townsfolk;
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const finished = reduced || wave > steps.length || !steps.length;
+  const step = steps[wave-1];
+  const joined = finished ? resolution.joined : step?.joined ?? 0;
   useEffect(() => {
     if (finished) {
       if (!notified.current) { notified.current = true; done.current?.(); }
       return;
     }
     if (paused) return;
-    const delay = wave === steps.length ? 650 : Math.max(290, 520 - wave * 36);
-    const timer = window.setTimeout(() => setWave(w => w + 1), delay);
-    return () => window.clearTimeout(timer);
-  }, [wave, finished, steps.length, paused]);
-
-  // Each mark represents an equal slice of the crowd. Totals and the tip line
-  // use exact counts even when several hundred players share 48 marks.
-  const marks = Math.min(48, players);
-  const scaled = (count: number) => players ? Math.round(marks * count / players) : 0;
-  const fallen = scaled(joined);
-  const previous = scaled(steps[wave - 2]?.joined ?? 0);
-  function controlReplay() {
-    if (!finished) { setPaused(p => !p); return; }
-    notified.current = false;
-    setPaused(false);
-    setWave(0);
+    const timer = window.setTimeout(() => setWave(w => w+1), wave === steps.length ? 630 : Math.max(280, 530-wave*35));
+    return () => clearTimeout(timer);
+  }, [finished, paused, wave, steps.length]);
+  function replay() {
+    if (!finished) { setPaused(!paused); return; }
+    setWave(0); setPaused(false); notified.current=false;
   }
-  return (
-    <section className="tp-cascade" aria-label="Cascade replay">
-      {reduced ? (
-        <ol className="tp-wave-list" aria-label="Waves">
-          {steps.map(s => <li key={s.step}>Wave {s.step} · {s.joined} joined{mine?.joinStep === s.step && ' · your wave'}</li>)}
-        </ol>
-      ) : (
-        <div className="tp-dominoes" aria-hidden="true">
-          {Array.from({ length: marks }, (_, i) => {
-            const inWave = !finished && i >= previous && i < fallen;
-            const delay = inWave ? (i - previous) * 140 / Math.max(1, fallen - previous) : 0;
-            return <i key={i} className={i < fallen ? 'fallen' : ''}
-              data-personal={inWave && mine?.joinStep === step?.step || undefined}
-              style={{ '--fall-delay': `${delay}ms` } as CSSProperties} />;
-          })}
-        </div>
-      )}
-      <div className="tp-cascade-meter" aria-hidden="true">
-        <span style={{ width: `${players ? joined * 100 / players : 0}%` }} />
-        <i style={{ left: `${tipBarPct}%` }} />
-      </div>
-      <p aria-live="polite" aria-atomic="true">
-        <strong>{finished ? (resolution.tipped ? 'Tipped' : 'Fizzled') : step ? `Wave ${step.step}` : 'At Reset'}</strong>
-        {' · '}{joined} joined · {target} needed to tip
-        {mine?.joined && step && mine.joinStep === step.step && ' · Your wave'}
-      </p>
-      <small>{townsfolk} Townsfolk · {realPlayers} real {realPlayers === 1 ? 'player' : 'players'}</small>
-      {!reduced && steps.length > 0 && (
-        <button className="tp-replay-control" type="button" onClick={controlReplay}>
-          {finished ? 'Replay Cascade' : paused ? 'Resume' : 'Pause'}
-        </button>
-      )}
-    </section>
-  );
+  return <section className="tp-scene" aria-label="Cascade replay">
+    <div className="tp-illustration">
+      <Harbor joined={joined} players={players} paused={paused} />
+      {goal && <StageTitle label="Last night's goal" goal={goal}/>}
+    </div>
+    <div className="tp-scene-strip">
+      <span className="tp-lamp" aria-hidden="true"/>
+      <span aria-live="polite"><b>{finished ? resolution.tipped ? 'Tipped' : 'Fizzled' : step ? `Wave ${step.step}` : 'At Reset'}</b> · {joined}/{players} joined{mine?.joinStep === step?.step && mine?.joined && ' · your wave'}</span>
+      {!reduced && steps.length > 0 && <button className="tp-text-button" onClick={replay}>{finished ? 'Replay Cascade' : paused ? 'Resume' : 'Pause'}</button>}
+    </div>
+    {reduced && <ol className="tp-wave-list" aria-label="Waves">{steps.map(s=><li key={s.step}>Wave {s.step} · {s.joined} joined</li>)}</ol>}
+    <span className="tp-sr">{townsfolk} Townsfolk and {players-townsfolk} real {players-townsfolk===1?'player':'players'}.</span>
+  </section>;
 }

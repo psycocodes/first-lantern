@@ -45,6 +45,7 @@ test('commit, edit, Reset, score once and recover after missing multiple days', 
   const loggedOut = await game.init(undefined, undefined);
   assert.equal(loggedOut.yesterday?.resolution.townsfolk, 40);
   assert.equal(loggedOut.myThreshold, null);
+  assert.equal(loggedOut.currentForecast, undefined);
   assert.deepEqual(loggedOut.stats, { streak: 0, played: 0, points: 0 });
   await game.commit('a', day, 100);
   const edit = await game.commit('a', day, 0);
@@ -52,6 +53,9 @@ test('commit, edit, Reset, score once and recover after missing multiple days', 
   assert.equal(edit.forecast.players, 41);
   assert.deepEqual(edit.forecast.thresholdHistogram, []);
   assert.equal(edit.stats.streak, 1);
+  const restored = await game.init('a', 'A');
+  assert.deepEqual(restored.currentForecast, { mine: edit.mine, forecast: edit.forecast });
+  assert.equal((await game.init('other', 'Other')).currentForecast, undefined);
   await game.commit('b', day, 60);
   day++;
   await assert.rejects(game.commit('b', day - 1, 10));

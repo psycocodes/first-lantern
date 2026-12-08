@@ -38,6 +38,8 @@ export type UserStats = { streak: number; points: number; played: number };
 
 export type InitResponse = {
   today: Goal;
+  townsfolk?: number;
+  currentForecast?: Pick<CommitResponse, "forecast" | "mine">;
   myThreshold: number | null;
   commitments: number;
   mood: Mood;

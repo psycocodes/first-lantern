@@ -100,10 +100,17 @@ export function gameStore(db: Storage, currentDay = utcDay, prefix = '') {
       crowd(day), resolvePast(day - 1), statsFor(user, day),
     ]);
     const previous = user ? await thresholdFor(day - 1, user) : null;
+    const myThreshold = user && current.humans[user] !== undefined ? Number(current.humans[user]) : null;
+    let currentForecast: InitResponse['currentForecast'];
+    if (myThreshold !== null) {
+      const result = resolveCascade(current.goal, current.townsfolk, current.thresholds);
+      currentForecast = { mine: outcomeFor(result, myThreshold), forecast: { ...result, steps: [], thresholdHistogram: [] } };
+    }
     return {
+      ...(currentForecast && { currentForecast }), townsfolk: current.townsfolk.length,
       today: current.goal, commitments: current.thresholds.length,
       mood: crowdMood([...current.townsfolk, ...current.thresholds]),
-      myThreshold: user && current.humans[user] !== undefined ? Number(current.humans[user]) : null,
+      myThreshold,
       resetAtISO: startsAt(day + 1), username: username ?? null, stats,
       yesterday: { goal: goalFor(day - 1), resolution: yesterday,
         mine: previous == null ? null : outcomeFor(yesterday, Number(previous)) },
