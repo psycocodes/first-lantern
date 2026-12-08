@@ -1,5 +1,7 @@
 # First Lantern
 
+![First Lantern at sunset, captured from the game](docs/media/first-lantern-cover.png)
+
 **Pick how many others must join before you do. Brave picks start avalanches.**
 
 A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 2026. Everyone sets a secret Threshold for the day's Goal. At Reset the Thresholds fall like dominoes, and the whole post watches whether the Goal Tipped or Fizzled.

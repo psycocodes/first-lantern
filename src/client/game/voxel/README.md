@@ -15,9 +15,9 @@ The harbor is an orthographic Canvas 2D renderer. Its sandstone cottages, indivi
 
 ## Typography
 
-The playful UI uses Baloo 2 for headings, body and controls, and Pixelify Sans for prominent numbers. The Latin variable WOFF2 files are locally bundled from Fontsource packages `@fontsource-variable/baloo-2@5.3.1` and `@fontsource-variable/pixelify-sans@5.3.1`. Both copyright notices and SIL Open Font License 1.1 texts ship beside the production fonts.
+First Lantern uses locally bundled Pixelify Sans for the wordmark, controls and labels. The variable Latin WOFF2 comes from `@fontsource-variable/pixelify-sans@5.3.1`. The SIL Open Font License ships with the font. [Pixelify Sans source and license](https://github.com/google/fonts/tree/main/ofl/pixelifysans)
 
-[Baloo 2 source and license](https://github.com/google/fonts/tree/main/ofl/baloo2) · [Pixelify Sans source and license](https://github.com/google/fonts/tree/main/ofl/pixelifysans)
+The release cover is a screenshot of the canvas at sunset with the in-game wordmark. [Cover](../../../../docs/media/first-lantern-cover.png)
 
 ## Handoff
 

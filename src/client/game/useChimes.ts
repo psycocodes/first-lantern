@@ -22,7 +22,7 @@ export function useChimes(
     else if (step !== null) wave(step, personal, material);
   }, [step, ending, personal, paused, material, enabled]);
   useEffect(() => {
-    if (paused) silenceNotes();
+    if (paused) silenceNotes(true);
   }, [paused]);
-  useEffect(() => () => silenceNotes(), []);
+  useEffect(() => () => silenceNotes(true), []);
 }

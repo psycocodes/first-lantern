@@ -116,6 +116,15 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
           </strong>
         )}
       </div>
+      <div className="archive-waves" aria-hidden="true">
+        {resolution.steps.map((s) => (
+          <i
+            key={s.step}
+            data-lit={final || s.step <= (beat.step ?? 0)}
+            style={{ height: `${4 + Math.round((16 * s.joined) / Math.max(1, players))}px` }}
+          />
+        ))}
+      </div>
       <div className="tp-scene-strip">
         <span className="tp-lamp" aria-hidden="true" />
         <span aria-live="polite">

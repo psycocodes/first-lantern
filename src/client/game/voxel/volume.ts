@@ -4,7 +4,7 @@ export const W = 800,
   H = 360;
 export type Point = readonly [number, number, number];
 export type Spot = readonly [number, number];
-export type Surface = { image: ImageData; color: Uint32Array; depth: Float32Array };
+export type Surface = { image: ImageData; color: Uint32Array; depth: Float32Array; grade?: (ink: number) => number };
 export function surface(): Surface {
   const image = new ImageData(W, H);
   return { image, color: new Uint32Array(image.data.buffer), depth: new Float32Array(W * H).fill(-1e6) };
@@ -32,6 +32,7 @@ export function mix(a: number, b: number, t: number) {
   return (0xff000000 | (c(16) << 16) | (c(8) << 8) | c(0)) >>> 0;
 }
 export function face(s: Surface, points: readonly Point[], ink: number) {
+  if (s.grade) ink = s.grade(ink);
   const a = points[0]!,
     b = points[1]!,
     dx = b[0] - a[0],
@@ -76,19 +77,19 @@ export function face(s: Surface, points: readonly Point[], ink: number) {
   }
 }
 export const mat = {
-  lime: '#d1ba96',
-  plaster: '#e1cfac',
-  tile: '#ad6249',
-  slate: '#697786',
+  lime: '#e5bb88',
+  plaster: '#f2d5a6',
+  tile: '#c05c41',
+  slate: '#586d85',
   stone: '#929693',
   oak: '#896345',
   dark: '#463d38',
   iron: '#34424c',
   sea: '#466c82',
-  moss: '#73804d',
-  leaf: '#586643',
-  brick: '#985940',
-  amber: '#efb75f',
+  moss: '#788f42',
+  leaf: '#375d48',
+  brick: '#a34c38',
+  amber: '#ffd26e',
   flame: '#fff0bd',
   glass: '#354450',
   linen: '#decdb1',

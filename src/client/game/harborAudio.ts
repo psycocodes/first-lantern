@@ -1,12 +1,26 @@
 import { useSyncExternalStore } from 'react';
 import type { Light } from './townTime';
-let ctx: AudioContext | undefined,
-  master: GainNode | undefined,
-  wind: AudioBufferSourceNode | undefined,
-  enabled = false,
-  lastDetent = -1000;
-const listeners = new Set<() => void>(),
-  playing = new Set<OscillatorNode>();
+
+let ctx: AudioContext | undefined;
+let master: GainNode | undefined;
+let shore: AudioBufferSourceNode | undefined;
+let enabled = false;
+let lastDetent = -1000;
+const listeners = new Set<() => void>();
+const voices = new Map<OscillatorNode, 'control' | 'replay'>();
+const soundscapes = new Map<Light, AudioBuffer>();
+const turn = Math.PI * 2;
+const scale = [196, 220, 246.94, 293.66, 329.63, 392, 440, 493.88, 587.33, 659.25, 783.99];
+
+function audioConstructor() {
+  return (
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  );
+}
+export function soundAvailable() {
+  return typeof audioConstructor() === 'function';
+}
 const listen = (fn: () => void) => {
   listeners.add(fn);
   return () => {
@@ -19,28 +33,30 @@ function notify() {
 export function useSound() {
   return useSyncExternalStore(listen, () => enabled);
 }
-export function silenceNotes() {
-  for (const n of playing) {
-    try {
-      n.stop();
-    } catch {}
+export function silenceNotes(replayOnly = false) {
+  for (const [tone, owner] of voices) {
+    if (replayOnly && owner === 'control') continue;
+    tone.stop();
+    voices.delete(tone);
   }
-  playing.clear();
+}
+function stopShore() {
+  if (!shore) return;
+  shore.stop();
+  shore.disconnect();
+  shore = undefined;
 }
 export function hush() {
   silenceNotes();
-  if (wind) {
-    wind.stop();
-    wind.disconnect();
-    wind = undefined;
-  }
+  stopShore();
 }
 export function mute() {
   const old = ctx;
-  ctx = undefined;
-  master = undefined;
   enabled = false;
   hush();
+  ctx = undefined;
+  master = undefined;
+  soundscapes.clear();
   if (old) void old.close().catch(() => {});
   notify();
 }
@@ -49,95 +65,154 @@ export async function toggleSound() {
     mute();
     return;
   }
+  const Audio = audioConstructor();
+  if (!Audio) return;
+  let next: AudioContext | undefined;
   try {
-    const next = new AudioContext();
+    next = new Audio();
     ctx = next;
     const gain = next.createGain();
-    gain.gain.value = 0.38;
+    gain.gain.value = 0.52;
     gain.connect(next.destination);
     master = gain;
     await next.resume();
-    if (next === ctx) {
-      enabled = true;
-      notify();
-    }
+    if (next !== ctx) return;
+    enabled = true;
+    notify();
   } catch {
-    mute();
+    if (ctx === next) mute();
   }
+}
+
+// A pair of swells reaches the two sides of the quay at different times.
+// Bake one short, seamless stereo bed per sky instead of scheduling timers.
+function shoreline(c: AudioContext, light: Light) {
+  const cached = soundscapes.get(light);
+  if (cached) return cached;
+  const rate = 16000,
+    seconds = 9;
+  const buffer = c.createBuffer(2, rate * seconds, rate);
+  for (let channel = 0; channel < 2; channel++) {
+    const samples = buffer.getChannelData(channel);
+    let foam = 0,
+      wash = 0,
+      seed = 7811 + 61 * channel;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate,
+        phase = (t * turn) / seconds;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const noise = seed / 2147483648 - 1;
+      wash += 0.038 * (noise - wash);
+      foam += 0.31 * (noise - foam);
+      const crest = (0.5 + 0.5 * Math.sin(phase * 2 + channel * 0.48 + 0.65 * Math.sin(phase))) ** 3;
+      let sound = wash * (0.09 + 0.11 * crest) + (foam - wash) * 0.045 * crest;
+      if (light === 'night') {
+        // Two brief trills six seconds apart, high and distant in the right channel.
+        const beat = Math.max(0, Math.cos(phase * 2 + 0.8)) ** 20;
+        sound =
+          sound * 0.58 +
+          (channel ? 0.009 : 0.004) *
+            beat *
+            Math.sin(turn * 2680 * t) *
+            (0.5 + 0.5 * Math.sin(turn * 16 * t));
+      } else if (light === 'sunset') {
+        // A loose ring on a mooring line, heard twice each loop.
+        const strike = (t + channel * 0.018) % (seconds / 2);
+        const tail = (1 - Math.exp(-strike * 75)) * Math.exp(-strike * 3.8);
+        sound += 0.014 * tail * (Math.sin(turn * 392 * strike) + 0.3 * Math.sin(turn * 939 * strike));
+      }
+      const seam = Math.min(1, i / 160, (samples.length - 1 - i) / 160);
+      samples[i] = sound * seam;
+    }
+  }
+  soundscapes.set(light, buffer);
+  return buffer;
 }
 export function ambience(time: Light) {
-  if (wind) {
-    wind.stop();
-    wind.disconnect();
-    wind = undefined;
-  }
+  stopShore();
   if (!ctx || !master || !enabled || document.hidden) return;
-  const c = ctx;
-  const buffer = c.createBuffer(1, c.sampleRate * 2, c.sampleRate),
-    data = buffer.getChannelData(0);
-  let prev = 0,
-    seed = 341;
-  for (let i = 0; i < data.length; i++) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    prev = 0.969 * prev + (seed / 2147483648 - 1) * 0.031;
-    data[i] =
-      prev *
-      (time === 'night' ? 0.034 : time === 'sunset' ? 0.05 : 0.066) *
-      Math.sin((Math.PI * i) / data.length) ** 2;
-  }
-  const source = c.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  source.playbackRate.value = time === 'night' ? 0.64 : time === 'sunset' ? 0.82 : 1.08;
-  source.connect(master);
-  source.start();
-  wind = source;
+  shore = ctx.createBufferSource();
+  shore.buffer = shoreline(ctx, time);
+  shore.loop = true;
+  shore.connect(master);
+  shore.start();
 }
-function note(hz: number, delay: number, length: number, volume: number, wood = false) {
+
+type Instrument = 'wood' | 'glass' | 'bell';
+function strike(
+  hz: number,
+  delay: number,
+  length: number,
+  level: number,
+  instrument: Instrument,
+  owner: 'control' | 'replay' = 'control'
+) {
   if (!enabled || !ctx || !master || ctx.state !== 'running' || document.hidden) return;
-  const tone = ctx.createOscillator(),
-    env = ctx.createGain(),
-    at = ctx.currentTime + delay;
-  tone.type = wood ? 'triangle' : 'sine';
-  tone.frequency.value = hz;
-  env.gain.setValueAtTime(0.0001, at);
-  env.gain.exponentialRampToValueAtTime(volume, at + 0.009);
-  env.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  tone.connect(env);
-  env.connect(master);
-  playing.add(tone);
-  tone.onended = () => {
-    playing.delete(tone);
-    tone.disconnect();
-    env.disconnect();
-  };
-  tone.start(at);
-  tone.stop(at + length + 0.01);
+  const c = ctx,
+    output = master,
+    at = c.currentTime + delay;
+  const wood = instrument === 'wood';
+  // Wood drops in pitch almost immediately. A swung bell keeps its two inharmonic partials.
+  const partials = instrument === 'bell' ? [1, 2.39, 3.01] : [1, wood ? 2.8 : 2.01];
+  partials.forEach((ratio, i) => {
+    const oscillator = c.createOscillator(),
+      envelope = c.createGain();
+    const tail = length / (1 + i * 0.75),
+      pitch = hz * ratio;
+    oscillator.type = wood && i === 0 ? 'triangle' : 'sine';
+    oscillator.frequency.setValueAtTime(pitch * (wood ? 1.22 : 1), at);
+    if (wood) oscillator.frequency.exponentialRampToValueAtTime(pitch, at + 0.021);
+    envelope.gain.setValueAtTime(0.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(level / (1 + i * 3.6), at + 0.005);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, at + tail);
+    oscillator.connect(envelope);
+    envelope.connect(output);
+    voices.set(oscillator, owner);
+    oscillator.onended = () => {
+      voices.delete(oscillator);
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(at);
+    oscillator.stop(at + tail + 0.015);
+  });
 }
-export function detent() {
-  if (performance.now() - lastDetent < 38) return;
-  lastDetent = performance.now();
-  note(187, 0, 0.045, 0.095, true);
+export function detent(value = 50) {
+  const now = performance.now();
+  if (now - lastDetent < 35) return;
+  lastDetent = now;
+  const step = Math.max(0, Math.min(10, Math.round(value / 10)));
+  strike(scale[step]!, 0, 0.09, 0.115, 'wood');
+  if (step === 0 || step === 10) strike(scale[step]! * 1.5, 0.018, 0.15, 0.04, 'glass');
+}
+export function navigateTo(history: boolean) {
+  strike(history ? 587.33 : 392, 0, 0.12, 0.075, 'wood');
+  strike(history ? 392 : 587.33, 0.062, 0.18, 0.062, 'glass');
 }
 export function saved() {
-  note(174, 0, 0.08, 0.11, true);
-  note(524, 0.072, 0.19, 0.065);
+  strike(196, 0, 0.1, 0.13, 'wood');
+  strike(493.88, 0.055, 0.26, 0.095, 'glass');
+  strike(587.33, 0.14, 0.34, 0.09, 'glass');
 }
 export function wave(step: number, personal: boolean, material: string) {
-  const hz = [262, 294, 330, 392, 440][(step - 1) % 5] ?? 262;
-  note(hz, 0, step === 1 ? 0.09 : 0.16, 0.1, material === 'barn' || step === 1);
+  const hz = scale[Math.min(8, Math.max(0, step - 1))]!;
+  const instrument = material === 'bell' || material === 'clock' ? 'bell' : 'glass';
+  strike(hz / 2, 0, 0.11, 0.1, 'wood', 'replay');
+  strike(hz, 0.03, 0.28 + 0.035 * Math.min(step, 7), 0.105, instrument, 'replay');
+  if (step >= 3) strike(hz * 1.5, 0.11, 0.28, 0.048, 'glass', 'replay');
   if (personal) {
-    note(587, 0.04, 0.13, 0.065);
-    note(784, 0.12, 0.1, 0.048);
+    strike(659.25, 0.065, 0.27, 0.085, 'glass', 'replay');
+    strike(783.99, 0.17, 0.31, 0.075, 'glass', 'replay');
   }
 }
 export function finale(tipped: boolean) {
   if (tipped) {
-    note(392, 0, 0.6, 0.105);
-    note(494, 0.045, 0.52, 0.065);
-    note(587, 0.095, 0.51, 0.055);
+    strike(293.66, 0, 0.96, 0.14, 'bell', 'replay');
+    strike(392, 0.12, 0.85, 0.11, 'bell', 'replay');
+    strike(493.88, 0.24, 0.8, 0.083, 'glass', 'replay');
+    strike(587.33, 0.38, 1.18, 0.09, 'bell', 'replay');
   } else {
-    note(294, 0, 0.23, 0.075, true);
-    note(330, 0.11, 0.3, 0.055);
+    strike(392, 0, 0.31, 0.078, 'wood', 'replay');
+    strike(293.66, 0.18, 0.54, 0.085, 'glass', 'replay');
   }
 }

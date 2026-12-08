@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type PointerEvent } from 'react';
 import type { Goal } from '../../shared/types';
 import { camera, signalX, signalAt } from './voxel/framing';
 import { prepareScene, cssColor, type Mode, type VisualState } from './voxel/scene';
-import { useLight } from './townTime';
+import { useLight, usePreference } from './townTime';
 import { eventFor } from './rendering/events';
 
 type HarborProps = {
@@ -30,7 +30,11 @@ export function Harbor({
   critical = false,
   onPick,
 }: HarborProps) {
-  const time = useLight();
+  const chosenLight = useLight();
+  const preference = usePreference();
+  const archive = mode === 'final' || mode === 'replay';
+  const time = archive && preference === 'auto' ? 'night' : chosenLight;
+  const aimArea = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLCanvasElement>(null);
   const frame = useRef(camera(800, 360));
   const invalidate = useRef<() => void>(() => {});
@@ -109,7 +113,14 @@ export function Harbor({
     }
     function resize(width: number, height: number) {
       if (width <= 0 || height <= 0) return;
-      const f = camera(width, height);
+      const field = aimArea.current?.getBoundingClientRect();
+      const rect = canvas!.getBoundingClientRect();
+      const f = camera(width, field?.height || height);
+      if (field && field.height > 0) {
+        const scale = width / f.w;
+        f.y = Math.round(209 - (field.top - rect.top + field.height * 0.5) / scale);
+        f.h = Math.max(1, Math.round(height / scale));
+      }
       frame.current = f;
       if (canvas!.width !== f.w || canvas!.height !== f.h) {
         canvas!.width = f.w;
@@ -119,7 +130,7 @@ export function Harbor({
       paint();
     }
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) resize(entry.contentRect.width, entry.contentRect.height);
+      if (entry) resize(canvas!.clientWidth, canvas!.clientHeight);
     });
     const visible = new IntersectionObserver(([entry]) => {
       intersecting = !!entry?.isIntersecting;
@@ -127,6 +138,7 @@ export function Harbor({
     });
     const refresh = () => paint();
     observer.observe(canvas);
+    if (aimArea.current) observer.observe(aimArea.current);
     visible.observe(canvas);
     document.addEventListener('visibilitychange', refresh);
     motion.addEventListener('change', refresh);
@@ -184,22 +196,25 @@ export function Harbor({
     gesture.current = null;
   }
   return (
-    <canvas
-      ref={element}
-      className={onPick ? 'tp-harbor tp-interactive' : 'tp-harbor'}
-      aria-hidden="true"
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={() => {
-        gesture.current = null;
-      }}
-      onLostPointerCapture={() => {
-        gesture.current = null;
-      }}
-      onPointerLeave={() => {
-        if (!gesture.current?.drag) gesture.current = null;
-      }}
-    />
+    <>
+      <div className="harbor-aim" ref={aimArea} aria-hidden="true" />
+      <canvas
+        ref={element}
+        className={onPick ? 'tp-harbor tp-interactive' : 'tp-harbor'}
+        aria-hidden="true"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => {
+          gesture.current = null;
+        }}
+        onLostPointerCapture={() => {
+          gesture.current = null;
+        }}
+        onPointerLeave={() => {
+          if (!gesture.current?.drag) gesture.current = null;
+        }}
+      />
+    </>
   );
 }

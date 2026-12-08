@@ -1,7 +1,7 @@
 import { gulls, workCrane, washing, chimneySmoke } from './dockwork';
 import { beacon, groundAt } from './terrain';
 import type { Light } from '../townTime';
-import { makeHarbor } from './harbor';
+import { makeHarbor, sunPosition } from './harbor';
 import { fishingBoat, glazing, lantern, resident } from './models';
 import { festival } from './festivals';
 import { W, H, Model, mat as m, mix, surface, tint, type Surface } from './volume';
@@ -51,10 +51,10 @@ function stream(s: Surface, t: number, time: Light) {
   const phase = Math.floor(t * 3),
     inks = (
       time === 'day'
-        ? ['#a7d7cf', '#7caeaf', '#c2dfd1', '#69a5aa']
+        ? ['#43a5a9', '#32848d', '#9bd9c3', '#267987']
         : time === 'sunset'
-        ? ['#bfa898', '#b59f86', '#c9b49d', '#7d9699']
-        : ['#597888', '#43627b', '#6a8895', '#436373']
+        ? ['#7c81a1', '#726f94', '#c19498', '#4a6188']
+        : ['#375783', '#264568', '#7288a9', '#2b4b75']
     ).map((c) => tint(c));
   for (let i = 0; i < 440; i++) {
     const y = 168 + ((i * 29) % 190),
@@ -64,11 +64,27 @@ function stream(s: Surface, t: number, time: Light) {
     water(s, x, y, w, inks[i % 4]!);
     if (i % 6 === 0) water(s, x + w, y + 1, 3 * scale, inks[(i + 1) % 4]!);
   }
+  // Long, broken light paths share the horizontal position of the sun or moon.
+  // Ripple pairs rock about a fixed center rather than marching across the bay.
+  const sourceX = sunPosition(time);
+  const glints = time === 'night'
+    ? ['#7295b3', '#a4c4cb', '#d5ddc0']
+    : time === 'sunset' ? ['#bb7980', '#f3a16e', '#ffe49e'] : ['#76c7b7', '#b5e3c4', '#fff0ba'];
+  const gleam = glints.map(c => tint(c));
+  for (let i = 0; i < 92; i++) {
+    const y = 169 + (i * 37) % 186;
+    const drift = (y - farWater) / 190;
+    const distance = ((i * 67) % 101) / 50 - 1;
+    const x = sourceX + distance * (5 + 43 * drift) + Math.sin(t * 0.8 + i * 3) * (1 + 3 * drift);
+    const width = 2 + drift * (2 + (i % 8)) * (1.2 - Math.abs(distance) * 0.4);
+    water(s, x, y, width, gleam[Math.abs(distance) < 0.32 ? 2 : i % 2]!);
+  }
 }
 export function prepareScene(weather: Weather, day: number, id: Landmark, time: Light) {
   const harbor = makeHarbor(weather, day, time);
   const lit = surface(),
     frame = surface();
+  frame.grade = lit.grade = harbor.grade;
   let lastCount = -1;
   const sheet = document.createElement('canvas');
   sheet.width = W;

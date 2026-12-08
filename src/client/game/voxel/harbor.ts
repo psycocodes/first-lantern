@@ -28,88 +28,86 @@ import {
 import type { Weather } from '../rendering/events';
 
 const tideLine = 166;
-const atmospheres: Record<Weather, [string, string, string]> = {
-  clear: ['#344866', '#9aa1a8', '#7b8d9c'],
-  mist: ['#435773', '#abb1b0', '#82949d'],
-  storm: ['#3c536a', '#91a0a3', '#64818d'],
-  autumn: ['#536c80', '#ccaa8b', '#8e9b98'],
-  night: ['#273950', '#7e909e', '#587789'],
-  snow: ['#62768a', '#c1c7c2', '#809da4'],
-};
+const skies = {
+  day: { zenith: '#237aa7', horizon: '#ffdf9b', nearSea: '#07546d', farSea: '#36a59c', ridge: '#427f78', light: '#fff3c0', cloud: '#eff5d5', underside: '#9cc7cd', sunX: 521, sunY: 67 },
+  sunset: { zenith: '#413a82', horizon: '#ffa554', nearSea: '#193a61', farSea: '#877079', ridge: '#6e5175', light: '#ffe398', cloud: '#ffc47c', underside: '#b46b85', sunX: 514, sunY: 120 },
+  night: { zenith: '#101a48', horizon: '#677dab', nearSea: '#0b2444', farSea: '#38567a', ridge: '#324772', light: '#e5f4d1', cloud: '#8295be', underside: '#394b79', sunX: 499, sunY: 69 },
+} as const;
+export function sunPosition(time: Light) {
+  return skies[time].sunX;
+}
 function skyAndSea(s: Surface, weather: Weather, day: number, time: Light) {
-  const [upper, haze, far] = atmospheres[weather],
-    a = mix(
-      tint(upper),
-      tint(time === 'day' ? '#83c6db' : time === 'sunset' ? '#b98583' : '#152840'),
-      0.83
-    ),
-    b = mix(
-      tint(haze),
-      tint(time === 'day' ? '#f5e8bd' : time === 'sunset' ? '#ffc483' : '#657e95'),
-      0.83
-    ),
-    sea = tint(time === 'day' ? '#488b9a' : time === 'sunset' ? '#446c74' : '#203e54'),
-    shallows = tint(time === 'day' ? '#83bcc1' : time === 'sunset' ? '#aa9b8c' : '#506781');
-  let seed = (day + 45) * 65539;
+  const p = skies[time];
+  const air = weather === 'storm' ? 0.29 : weather === 'mist' ? 0.21 : weather === 'snow' ? 0.15 : 0.035;
+  const zenith = mix(tint(p.zenith), tint('#72758e'), air);
+  const horizon = mix(tint(p.horizon), tint('#c3bcc0'), air);
+  const near = tint(p.nearSea), far = mix(tint(p.farSea), horizon, air);
+  const glow = tint(p.light), cx = p.sunX, cy = p.sunY, radius = time === 'sunset' ? 16 : 11;
   for (let y = 0; y < H; y++) {
-    const water = y >= tideLine,
-      base = water
-        ? mix(shallows, sea, Math.min(1, 0.25 + (y - tideLine) / 165))
-        : mix(a, b, Math.min(1, y / 175));
-    const colors = [mix(base, 0xffffffff, 0.016), base, mix(base, 0xff000000, 0.018)];
-    for (let x = 0; x < W; x++) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      s.color[y * W + x] = colors[(seed >>> 29) % 3]!;
+    const base = y < tideLine
+      ? mix(zenith, horizon, Math.pow(y / tideLine, time === 'night' ? 1.55 : 1.15))
+      : mix(far, near, Math.min(1, (y - tideLine) / 165));
+    s.color.fill(base, y * W, (y + 1) * W);
+  }
+  // Warm sky around the sun, cool pearl around the moon. The disc is stepped
+  // in whole pixels and sits behind the mountain ridges and cloud banks.
+  for (let y = Math.max(0, cy - 75); y < Math.min(tideLine, cy + 75); y++) {
+    for (let x = cx - 150; x < cx + 150; x++) {
+      const dx = x - cx, dy = y - cy, at = y * W + x;
+      const halo = Math.max(0, 1 - dx * dx / 22500 - dy * dy / 5625);
+      s.color[at] = mix(s.color[at]!, glow, halo * halo * (time === 'night' ? 0.10 : 0.31) * (1 - air));
+      if (dx * dx + dy * dy <= radius * radius &&
+          (time !== 'night' || (dx + 5) ** 2 + (dy + 3) ** 2 > (radius - 1) ** 2)) s.color[at] = glow;
     }
   }
-
+  if (time === 'night') {
+    for (let i = 0; i < 63; i++) {
+      const x = (i * 149 + day * 13) % W, y = (i * 41 + 13) % 122;
+      if (Math.abs(x - cx) + Math.abs(y - cy) < 27) continue;
+      s.color[y * W + x] = mix(zenith, glow, i % 7 === 0 ? 0.91 : 0.48);
+      if (i % 13 === 0 && x > 1 && x < W - 2 && y > 1) {
+        for (const d of [-W, W, -1, 1]) s.color[y * W + x + d] = mix(zenith, glow, 0.33);
+      }
+    }
+  }
+  // Three differently lit lobes per cloud leave a scalloped silhouette and a
+  // narrow sunlit rim. Large banks break up the skyline at either side.
+  const cloudTop = mix(tint(p.cloud), horizon, air), cloudBase = tint(p.underside);
+  for (let i = 0; i < 9; i++) {
+    const x0 = ((i * 117 + day * 9) % 895) - 84;
+    const y0 = 34 + (i * 37) % 75, unit = 6 + ((i * 5 + day) % 8);
+    for (let dx = 0; dx < unit * 9; dx += 2) {
+      const u = dx / unit;
+      const body = Math.max(
+        0, 1.04 - ((u - 1.9) / 2.0) ** 2,
+        1.65 - ((u - 4.25) / 1.75) ** 2,
+        0.93 - ((u - 6.55) / 1.8) ** 2,
+        0.36 - ((u - 8.15) / 1.05) ** 2
+      );
+      if (!body) continue;
+      const top = y0 - Math.round(body * unit / 2) * 2;
+      const bottom = y0 + Math.round(body * unit * 0.17);
+      for (let y = top; y < bottom; y++) {
+        const dim = (y - top) / (bottom - top);
+        const color = dim < 0.19 ? cloudTop : dim < 0.58 ? mix(cloudTop, cloudBase, 0.36) : cloudBase;
+        const start = Math.max(0,x0 + dx), end = Math.min(W,x0 + dx + 2);
+        if (start < end) s.color.fill(color, y * W + start, y * W + end);
+      }
+    }
+  }
   for (let row = 0; row < 3; row++) {
-    const ink = mix(tint(far, 1.05 - row * 0.09), b, 0.38 - row * 0.06);
-    for (let x = 0; x < W; x += 4) {
-      const fade = Math.sin(x * 0.014 + row * 1.3),
-        notch = Math.cos(x * 0.031 + row) * 0.31 + Math.sin(x * 0.055 - row) * 0.11;
-      const relief = (row === 0 ? 16 : row === 1 ? 15 : 10) * Math.max(0, fade + notch);
-      const y = 140 + row * 9 - Math.floor(relief / 2) * 2;
-      for (let j = y; j < tideLine + 1; j++)
-        for (let i = x; i < x + 4; i++) {
-          const k = j * W + i;
-          s.color[k] = ink;
-          s.depth[k] = -900 + row;
-        }
+    const ink = mix(tint(p.ridge), horizon, 0.60 - row * 0.22);
+    for (let x = 0; x < W; x += 2) {
+      const ridge = Math.sin(x * 0.014 + row * 1.3) + Math.cos(x * 0.031 + row) * 0.31;
+      const detail = Math.sin(x * 0.063 + row) * 0.17;
+      const y = 144 + row * 7 - Math.round((row === 0 ? 28 : 17) * Math.max(0, ridge + detail));
+      for (let j = y; j <= tideLine; j++) {
+        const k = j * W + x;
+        s.color[k] = s.color[k + 1] = ink;
+        s.depth[k] = s.depth[k + 1] = -900 + row;
+      }
     }
   }
-  for (let i = 0; i < 11; i++) {
-    const x = ((i * 89 + day * 7) % 840) - 18,
-      y = 27 + ((i * 23) % 68),
-      w = 12 + (i % 4) * 7;
-    const ink = mix(a, b, (time === 'day' ? 0.55 : 0.25) + y / 300);
-    face(
-      s,
-      [
-        [x, y, -988],
-        [x + w, y, -988],
-        [x + w, y + 3, -988],
-        [x, y + 3, -988],
-      ],
-      ink
-    );
-    face(
-      s,
-      [
-        [x + 7, y - 3, -988],
-        [x + w - 3, y - 3, -988],
-        [x + w - 3, y, -988],
-        [x + 7, y, -988],
-      ],
-      ink
-    );
-  }
-  if (time === 'night')
-    for (let i = 0; i < 35; i++) {
-      const x = (i * 73 + day * 13) % W,
-        y = (i * 41 + 13) % 85;
-      s.color[y * W + x] = tint('#b3bec2');
-    }
 }
 function slab(s: Surface, outline: readonly Spot[], height: number, top: string, side: string) {
   const vertex = ([x, y]: Spot, h: number): Point => [x, y - 0.91 * h, 2 * y + 0.55 * h];
@@ -244,10 +242,58 @@ function breakwater(s: Surface) {
     a.box(-3, -2, 5 + (i % 3) * 2.6, 7, 7, 1.7, m.moss, variation(i));
   }
 }
-function shadeStone(s: Surface, weather: Weather, time: Light) {
+function materialLight(time: Light) {
+  const palette = new Map<number, number>();
+  return (ink: number) => {
+    const known = palette.get(ink);
+    if (known !== undefined) return known;
+    const r = ink & 255, g = (ink >>> 8) & 255, b = (ink >>> 16) & 255;
+    const warm = Math.max(0, Math.min(1, (r + g + b - 195) / 430));
+    const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+    let red: number, green: number, blue: number;
+    if (r > 226 && g > 147 && b < g * 0.89 && r > g * 1.14) {
+      red = r; green = g; blue = b;
+    } else if (time === 'night') {
+      red = r * (0.34 + 0.16 * warm) + 9;
+      green = g * (0.44 + 0.18 * warm) + 11;
+      blue = b * 0.75 + 28 + warm * 9;
+    } else if (time === 'sunset') {
+      red = r * (0.79 + warm * 0.48) + 11;
+      green = g * (0.73 + warm * 0.30) + 4;
+      blue = b * (0.88 - warm * 0.21) + 18;
+    } else {
+      red = r * (0.91 + warm * 0.23) - 4;
+      green = g * (0.97 + warm * 0.11) + 1;
+      blue = b * (0.97 - warm * 0.08) + 5;
+    }
+    const result = (0xff000000 | (clamp(blue) << 16) | (clamp(green) << 8) | clamp(red)) >>> 0;
+    palette.set(ink, result);
+    return result;
+  };
+}
+function reflectShore(s: Surface, time: Light) {
+  for (let x = 0; x < W; x++) {
+    let shore = -100;
+    for (let y = tideLine + 1; y < H; y++) {
+      const k = y * W + x;
+      if (s.depth[k]! >= 0) {
+        shore = y;
+        continue;
+      }
+      const dist = y - shore;
+      if (dist >= 44 || s.depth[k]! > -999) continue;
+      const bend = Math.round(Math.sin(dist * 1.84 + x * 0.008) * dist * 0.08);
+      const from = (shore - dist * 2) * W + Math.max(0, Math.min(W - 1, x + bend));
+      if (s.depth[from]! < 0) continue;
+      const strength = (1 - dist / 44) * (dist % 5 === 0 ? 0.26 : 0.50);
+      s.color[k] = mix(s.color[k]!, s.color[from]!, strength * (time === 'day' ? 0.72 : 1));
+    }
+  }
+}
+function shadeStone(s: Surface, weather: Weather, time: Light, grade: (ink: number) => number) {
   // Depth discontinuities store the occluder as well as the visible face. A short
   // screen-space sampling fan deepens real eaves, mortar joints and contact points.
-  const cool = tint('#263a4b');
+  const cool = tint(time === 'sunset' ? '#493956' : time === 'night' ? '#182447' : '#264656');
   const fan = [
     [1, -2, 0.085],
     [-2, -2, 0.09],
@@ -263,17 +309,17 @@ function shadeStone(s: Surface, weather: Weather, time: Light) {
       if (z < 0) continue;
       let shadow = 0;
       for (const [dx, dy, weight] of fan) {
-        const other = s.depth[k + dy * W + dx]!,
+        const other = s.depth[(y + dy) * W + Math.min(W - 1, Math.max(0, x - dx))]!,
           d = other - z;
         if (d > 1.5 && d < 62) shadow += weight * Math.min(1, (d - 1) / 6);
       }
       // Imperceptible block flecking on broad flats, independent of simulation.
       const grain = ((Math.imul(x + 13, y + 53) * 1597) >>> 3) % 9;
       s.color[k] = mix(
-        s.color[k]!,
+        grade(s.color[k]!),
         cool,
         shadow +
-          (time === 'night' ? 0.34 : time === 'sunset' ? 0.12 : 0.015) +
+          0.012 +
           (weather === 'storm' ? 0.05 : 0) +
           grain * 0.0018
       );
@@ -370,13 +416,14 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     const a = new Model(s, u, v, base, scale);
     // Rub a shadow into the existing terrace. A shadow cannot create a flying
     // plane over the quay edge, or cover a neighboring roof in front of it.
-    const shade = tint('#344649');
-    for (let x = -1; x < w + 5; x++)
-      for (let z = d; z < d + 4; z++) {
+    const shade = tint(time === 'sunset' ? '#513b58' : '#253e50');
+    const shadowLength = time === 'sunset' ? 12 : 6;
+    for (let x = -shadowLength; x < w + 2; x++)
+      for (let z = d; z < d + shadowLength; z++) {
         const [px, py, depth] = a.p(x, z, 0),
           at = Math.round(py) * W + Math.round(px);
         if (px >= 0 && px < W && Math.abs(s.depth[at]! - depth) < 1.2)
-          s.color[at] = mix(s.color[at]!, shade, 0.09);
+          s.color[at] = mix(s.color[at]!, shade, (0.27 - 0.17 * (z - d) / shadowLength));
       }
     lamps.push(...house(a, k, w, d, h, i));
     if (k === 'bakery' || k === 'inn') vents.push(a.p(...chimneyMouth(w, d, h, i)));
@@ -454,11 +501,9 @@ export function makeHarbor(weather: Weather, day: number, time: Light) {
     if (i % 3 === 0) a.box(0, 0, 0, 1.5, 1.5, 5, m.oak);
     a.rod([0, 0.4, 3.7], [5.2, 0.4, 3.4], 1.1, m.oak);
   }
-  shadeStone(s, weather, time);
-  if (time === 'sunset')
-    for (let i = 0; i < s.color.length; i++) {
-      if (s.depth[i]! > 0) s.color[i] = mix(s.color[i]!, tint('#df985b'), 0.105);
-    }
-  return { base: s, lamps, vents, weather, day };
+  const grade = materialLight(time);
+  shadeStone(s, weather, time, grade);
+  reflectShore(s, time);
+  return { base: s, lamps, vents, weather, day, grade };
 }
 export type HarborWorld = ReturnType<typeof makeHarbor>;

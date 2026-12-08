@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { chooseLight, useLight, usePreference, type Preference } from './townTime';
-import { ambience, hush, mute, toggleSound, useSound } from './harborAudio';
+import { ambience, hush, mute, soundAvailable, toggleSound, useSound } from './harborAudio';
 export function TownControls() {
   const time = useLight(),
     preference = usePreference(),
@@ -33,7 +33,7 @@ export function TownControls() {
           <option value="night">Nighttime</option>
         </select>
       </label>
-      {typeof AudioContext === 'function' && (
+      {soundAvailable() && (
         <button type="button" aria-pressed={sound} onClick={() => void toggleSound()}>
           Sound {sound ? 'on' : 'off'}
         </button>
