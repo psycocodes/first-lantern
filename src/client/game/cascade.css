@@ -1,7 +1,18 @@
-.tp-cascade { display: grid; gap: .5rem; justify-items: center; max-width: 100%; }
+.tp-cascade { display: grid; gap: .45rem; justify-items: center; max-width: 100%; }
 .tp-cascade p { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
-.tp-dominoes { width: min(100%, 18rem); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; justify-items: center; padding: .3rem .6rem; }
-.tp-dominoes i { width: .54rem; height: 1.05rem; border-radius: .15rem; background: #805323; box-shadow: inset 0 -.43rem #563516; transform-origin: 85% 95%; transition: transform .26s ease-in, background .26s; }
-.tp-dominoes .fallen { transform: rotate(68deg); background: #367153; box-shadow: inset 0 -.43rem #254e38; }
-.tp-wave-list { padding: 0; margin: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .75rem; font-size: .875rem; }
-@media (prefers-reduced-motion: reduce) { .tp-dominoes i { transition: none; } }
+.tp-dominoes { width: min(100%, 18rem); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .28rem 0; justify-items: center; padding: .25rem .6rem .35rem; }
+.tp-dominoes i {
+  width: .62rem; height: 1.12rem; border: 1px solid #593f22; border-radius: .15rem;
+  background: radial-gradient(circle at 50% 24%, #f7edd5 0 1px, transparent 1.4px),
+    radial-gradient(circle at 50% 73%, #f7edd5 0 1px, transparent 1.4px),
+    linear-gradient(to bottom, #80603d 48%, #61452b 48% 53%, #80603d 53%);
+  transform-origin: 85% 95%;
+  transition: transform .22s cubic-bezier(.48,.02,.8,1.15) var(--fall-delay);
+}
+.tp-dominoes .fallen { transform: rotate(67deg); background-color: #376346; background-blend-mode: normal, normal, luminosity; border-color: #244331; }
+.tp-dominoes [data-personal] { outline: 2px solid var(--ember); }
+.tp-cascade-meter { width: min(100%, 18rem); height: .32rem; position: relative; border-radius: 1rem; background: var(--line); }
+.tp-cascade-meter span { display: block; height: 100%; border-radius: inherit; background: var(--moss); transition: width .23s ease-out; }
+.tp-cascade-meter i { position: absolute; top: -.14rem; height: .6rem; border-left: 2px solid var(--ink); }
+.tp-wave-list { padding: 0; margin: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem .75rem; font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { .tp-dominoes i, .tp-cascade-meter span { transition: none; } }
