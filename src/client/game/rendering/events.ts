@@ -139,7 +139,24 @@ export function paintEvent(c: Ink, id: Landmark, ratio: number, tipped: boolean,
         rect(c, 306, 88, 16, 2, '#e0c79c');
       }
       if (tipped && id === 'lantern') {
-        rect(c, 310, 67, 2, 19, rope);
+        // Crown lantern on the ridge, with a hexagonal cage and a beaten copper cap.
+        disk(c, 311, 67, 9, 'rgba(236,182,98,.15)');
+        disk(c, 311, 67, 6, 'rgba(242,192,108,.24)');
+        poly(
+          c,
+          [
+            [306, 64],
+            [311, 60],
+            [317, 64],
+          ],
+          rope
+        );
+        rect(c, 306, 65, 11, 6, gold);
+        rect(c, 307, 65, 8, 4, pale);
+        rect(c, 309, 65, 1, 6, rope);
+        rect(c, 314, 65, 1, 6, rope);
+        rect(c, 305, 71, 13, 2, rope);
+        rect(c, 310, 72, 2, 14, rope);
         lamp(c, 311, 70, true);
         disk(c, 311, 68, 3, gold);
         rect(c, 310, 65, 2, 3, pale);
@@ -167,6 +184,24 @@ export function paintEvent(c: Ink, id: Landmark, ratio: number, tipped: boolean,
           ],
           red
         );
+        for (let ridge = 254; ridge < 291; ridge += 5) line(c, ridge, 115, ridge - 4, 125, '#ca7754');
+        poly(
+          c,
+          [
+            [254, 123],
+            [260, 118],
+            [267, 123],
+          ],
+          '#674d3e'
+        );
+        rect(c, 255, 123, 10, 5, '#b78c61');
+        rect(c, 258, 122, 4, 4, '#494d43');
+        rect(c, 248, 129, 45, 10, '#945e49');
+        rect(c, 264, 127, 15, 12, '#443e36');
+        line(c, 265, 129, 276, 138, gold);
+        line(c, 277, 129, 266, 138, gold);
+        rect(c, 248, 137, 16, 2, rope);
+        rect(c, 280, 136, 14, 2, rope);
         line(c, 252, 113, 291, 113, '#e49c6c');
         rect(c, 243, 127, 55, 2, rope);
       }
@@ -190,6 +225,13 @@ export function paintEvent(c: Ink, id: Landmark, ratio: number, tipped: boolean,
         );
         rect(c, 338 + sway, 71, 2, 2, tipped ? pale : rope);
         if (tipped) {
+          const cordY = 92 + Math.abs(sway);
+          line(c, 338 + sway, 73, 334, cordY, rope);
+          line(c, 334, cordY, 322, 119, gold);
+          for (const side of [-1, 1]) {
+            line(c, 339 + side * 10, 63, 339 + side * 13, 67, pale);
+            line(c, 339 + side * 13, 67, 339 + side * 13, 71, gold);
+          }
           line(c, 331, 65, 329, 68, gold);
           line(c, 346, 65, 348, 68, gold);
         }

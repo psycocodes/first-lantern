@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CascadeSceneProps, Goal } from '../../shared/types';
 import { score } from './rendering/choreography';
+import { useChimes } from './useChimes';
 import { Harbor } from './Harbor';
 import './cascade.css';
 
@@ -67,6 +68,12 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
     };
   }, [beat, final, index, last, paused, hidden, onDone]);
   const crossed = resolution.tipped && beat.joined >= target && players > 0;
+  const firstCrossing = crossed && index > 0 && beats[index - 1]?.kind === 'hold';
+  const sound = useChimes(
+    beat.kind === 'wave' ? beat.step : null,
+    firstCrossing,
+    paused || hidden || reduced
+  );
   const label = final
     ? resolution.tipped
       ? 'Tipped'
@@ -107,6 +114,16 @@ function Replay({ resolution, mine, goal, onDone }: ReplayProps) {
         </span>
         {!reduced && (
           <div className="coast-controls">
+            {sound.available && (
+              <button
+                type="button"
+                className="tp-text-button"
+                aria-pressed={sound.enabled}
+                onClick={sound.toggle}
+              >
+                Sound {sound.enabled ? 'on' : 'off'}
+              </button>
+            )}
             {final ? (
               <button className="tp-text-button" onClick={restart}>
                 Replay Cascade
