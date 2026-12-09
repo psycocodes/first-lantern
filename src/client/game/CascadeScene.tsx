@@ -4,6 +4,7 @@ import { score } from './rendering/choreography';
 import { eventFor } from './rendering/events';
 import { useChimes } from './useChimes';
 import { Harbor } from './Harbor';
+import { coin, skipAhead } from './harborAudio';
 import './cascade.css';
 
 export function goalDate(iso: string) {
@@ -24,6 +25,26 @@ export function StageTitle({ label, goal, result }: { label: string; goal: Goal;
 }
 
 type ReplayProps = CascadeSceneProps & { goal?: Goal; previewBeat?: 'start' | 'wave' | 'hold' | 'final' | undefined };
+// Points tick up once the stamp has landed, one coin note per step.
+function CountUp({ to }: { to: number }) {
+  const [shown, setShown] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0));
+  useEffect(() => {
+    if (shown === to) return;
+    const step = Math.sign(to - shown) * Math.max(1, Math.round(Math.abs(to) / 12));
+    const timer = window.setTimeout(() => {
+      const next = Math.abs(to - shown) <= Math.abs(step) ? to : shown + step;
+      coin(Math.abs(next));
+      setShown(next);
+    }, shown === 0 ? 650 : 55);
+    return () => clearTimeout(timer);
+  }, [shown, to]);
+  return (
+    <strong data-done={shown === to}>
+      {to > 0 ? '+' : ''}
+      {shown} pts
+    </strong>
+  );
+}
 export function CascadeScene(props: ReplayProps) {
   return <Replay key={props.resolution.day} {...props} />;
 }
@@ -99,9 +120,11 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
       className="tp-scene coast-replay"
       aria-label="Cascade replay"
       data-final={final}
+      data-tipped={resolution.tipped}
       onClick={(e) => {
         // Tapping the harbor itself skips straight to the result.
         if (!final && !reduced && !(e.target as HTMLElement).closest('button')) {
+          skipAhead();
           setPaused(false);
           setIndex(last);
         }
@@ -136,7 +159,7 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
           <i
             key={s.step}
             data-lit={final || s.step <= (beat.step ?? 0)}
-            style={{ height: `${4 + Math.round((16 * s.joined) / Math.max(1, players))}px` }}
+            style={{ height: `${4 + Math.round((16 * s.joined) / Math.max(1, players))}px`, "--i": s.step } as React.CSSProperties}
           />
         ))}
       </div>
@@ -161,6 +184,7 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
                 <button
                   className="tp-text-button"
                   onClick={() => {
+                    skipAhead();
                     setPaused(false);
                     setIndex(last);
                   }}
@@ -174,7 +198,7 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
       </div>
       {final && mine && <p className="coast-personal">
         <span>{mine.pivotal ? 'Your lantern tipped the balance.' : mine.joined ? `You joined in Wave ${mine.joinStep}.` : 'You held out.'}</span>
-        <strong>{mine.delta > 0 ? '+' : ''}{mine.delta} pts</strong>
+        <CountUp to={mine.delta} />
       </p>}
       <div className="coast-ledger">
         <span>

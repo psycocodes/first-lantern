@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { finale, silenceNotes, wave, useSound } from './harborAudio';
+import { finale, landing, silenceNotes, wave, useSound } from './harborAudio';
 export function useChimes(
   step: number | null,
   ending: boolean | null,
@@ -18,7 +18,10 @@ export function useChimes(
     if (paused || document.hidden || seen.current === key) return;
     seen.current = key;
     if (!enabled) return;
-    if (ending !== null) finale(ending);
+    if (ending !== null) {
+      finale(ending);
+      landing(ending);
+    }
     else if (step !== null) wave(step, personal, material);
   }, [step, ending, personal, paused, material, enabled]);
   useEffect(() => {

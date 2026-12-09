@@ -9,7 +9,8 @@ import { previewBeat, resultScenario } from '../mockStates';
 import { Brand } from '../game/Brand';
 import { HowToPlay } from '../game/HowToPlay';
 import mark from '../game/lantern.svg';
-import { detent, saved, navigateTo } from '../game/harborAudio';
+import { detent, saved, navigateTo, pageTurn } from '../game/harborAudio';
+import { flushSync } from 'react-dom';
 import './game.css';
 import '../game/playful.css';
 
@@ -94,8 +95,15 @@ export function Game() {
   }
   function switchView(previous: boolean) {
     navigateTo(previous);
-    setView(previous ? 'yesterday' : 'today');
-    setNote('');
+    const go = () =>
+      flushSync(() => {
+        setView(previous ? 'yesterday' : 'today');
+        setNote('');
+      });
+    // Cross-fade between tonight and last night where the browser supports it.
+    const doc = document as Document & { startViewTransition?: (fn: () => void) => unknown };
+    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(go);
+    else go();
   }
   const signalText =
     value === 0
@@ -111,7 +119,10 @@ export function Game() {
           Day {String(today.day).padStart(3, '0')} <span>· Reset in {countdown}</span>
         </span>
         <TownControls />
-        <button type="button" className="tp-help-button" aria-label="How to play" onClick={() => help.current?.showModal()}>
+        <button type="button" className="tp-help-button" aria-label="How to play" onClick={() => {
+            pageTurn();
+            help.current?.showModal();
+          }}>
           ?
         </button>
       </header>
@@ -177,7 +188,7 @@ export function Game() {
                 {history && <p className="tp-label">Today · {today.title}</p>}
                 <h2>When do you join?</h2>
               </div>
-              <output htmlFor="threshold">
+              <output htmlFor="threshold" key={value}>
                 {value}
                 <em>%</em>
               </output>

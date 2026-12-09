@@ -247,3 +247,74 @@ export function finale(tipped: boolean) {
     strike(293.66, 0.37, 0.62, 0.065, 'glass', 'replay');
   }
 }
+
+// A filtered breath of noise: paper, sails, a lantern catching.
+function breath(delay: number, length: number, level: number, hz: number) {
+  if (!enabled || !ctx || !master || ctx.state !== 'running' || document.hidden) return;
+  const c = ctx,
+    at = c.currentTime + delay,
+    buffer = c.createBuffer(1, Math.ceil(c.sampleRate * length), c.sampleRate),
+    data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+  const source = c.createBufferSource(),
+    band = c.createBiquadFilter(),
+    envelope = c.createGain();
+  source.buffer = buffer;
+  band.type = 'bandpass';
+  band.frequency.value = hz;
+  band.Q.value = 0.8;
+  envelope.gain.setValueAtTime(0.0001, at);
+  envelope.gain.exponentialRampToValueAtTime(level, at + length * 0.3);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(band);
+  band.connect(envelope);
+  envelope.connect(master);
+  source.onended = () => envelope.disconnect();
+  source.start(at);
+}
+// A slow two-voice swell under the finale so a Tipped night lands warm instead of bright.
+function swell(hz: number, delay: number, length: number, level: number) {
+  if (!enabled || !ctx || !master || ctx.state !== 'running' || document.hidden) return;
+  const c = ctx,
+    at = c.currentTime + delay;
+  for (const detune of [-6, 7]) {
+    const o = c.createOscillator(),
+      g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.value = hz;
+    o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(level, at + length * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    o.connect(g);
+    g.connect(master);
+    voices.set(o, 'replay');
+    o.onended = () => {
+      voices.delete(o);
+      g.disconnect();
+    };
+    o.start(at);
+    o.stop(at + length + 0.05);
+  }
+}
+export function pageTurn() {
+  breath(0, 0.22, 0.05, 1800);
+  strike(392, 0.12, 0.14, 0.035, 'wood');
+}
+export function skipAhead() {
+  breath(0, 0.3, 0.04, 900);
+}
+export function coin(i: number) {
+  strike(scale[Math.min(10, 4 + (i % 7))]!, 0, 0.07, 0.04, 'glass');
+}
+export function landing(tipped: boolean) {
+  if (tipped) {
+    strike(65.41, 0, 0.6, 0.16, 'wood', 'replay');
+    swell(196, 0.05, 2.4, 0.05);
+    swell(293.66, 0.2, 2.2, 0.035);
+    breath(0, 0.5, 0.03, 600);
+  } else {
+    swell(146.83, 0, 2, 0.035);
+    breath(0.1, 0.9, 0.025, 400);
+  }
+}
