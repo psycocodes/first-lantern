@@ -8,7 +8,7 @@
 
 A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 2026. Everyone sets a secret Threshold for the day's Goal. At Reset the Thresholds fall like dominoes, and the whole post watches whether the Goal Tipped or Fizzled.
 
-## Cascade & result reveal
+## Cascade
 
 [!(docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
 
@@ -30,6 +30,7 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 - **One Goal a day.** Every player in the post answers the same Goal, and some Goals need a bigger share of the Crowd before they Tip.
 - **Reset at 00:00 UTC**, at the same moment for everyone. Nobody's outcome is known until every Commitment is in.
 - **The Cascade is the community.** Everyone at 0% joins first. That can push the joined share past the next player's Threshold, and so on, until a Wave adds nobody. One brave player can start the chain.
+- **Your Threshold is not the Goal's tip bar.** It decides when you join; the Goal's bar is the share of the whole Crowd that must join for a Tip. Choosing 0% makes you join immediately, but does not guarantee that the Goal Tips or that you earn points.
 - **Townsfolk.** About 40 simulated members of the Crowd join every day's Cascade, so there is always something to watch even in a quiet post. They are labeled as Townsfolk everywhere they appear, and they are tuned to stall just short of the tip bar on roughly half of days, which leaves real players room to be Pivotal.
 - **Forecast and Mood.** Before Reset you see the commitment count and a one-word Mood (cautious, bold, or split). After you Commit you also see the Forecast. Nobody ever sees the exact spread of Thresholds.
 - **Pivotal bonus.** If the Goal would have Fizzled without you, you get +15 and the credit for tipping it.
