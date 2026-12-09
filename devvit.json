@@ -70,5 +70,8 @@
         "endpoint": "/internal/cron/reset"
       }
     }
+  },
+  "dev": {
+    "subreddit": "firstlantern_dev5"
   }
 }

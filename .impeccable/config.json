@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/video/cards/base.css"
+        ],
+        "createdAt": "2026-12-09T00:44:51.091Z",
+        "reason": "Claude: the end-card glow is the literal lit lantern (game's subject), video card not UI"
+      }
+    ]
+  }
+}

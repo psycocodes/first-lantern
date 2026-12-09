@@ -1,9 +1,9 @@
 1
-00:00:00,000 --> 00:00:03,000
+00:00:00,000 --> 00:00:03,200
 One lantern can light a whole town. Would you go first?
 
 2
-00:00:03,000 --> 00:00:07,000
+00:00:03,200 --> 00:00:07,000
 First Lantern: a daily game inside a Reddit post.
 
 3

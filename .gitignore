@@ -1,4 +1,12 @@
 node_modules
 .DS_Store
 dist
-.env.playwright-mcp/
+.env
+.playwright-mcp/
+
+# demo-video audio (rebuild with docs/video/sfx/build.sh)
+docs/video/sfx/*.wav
+docs/video/sfx/*.mp3
+
+# Local design-tool cache
+.impeccable/hook.cache.json
