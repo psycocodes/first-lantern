@@ -8,11 +8,44 @@
 import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('/home/Mohikshit/.bun/install/cache/playwright-core@1.48.2@@@1');
+
+function resolvePlaywright() {
+  if (process.env.PLAYWRIGHT_PATH) return require(process.env.PLAYWRIGHT_PATH);
+  for (const pkg of ['playwright-core', 'playwright']) {
+    try {
+      return require(pkg);
+    } catch {}
+  }
+  const bunCache = path.join(os.homedir(), '.bun/install/cache');
+  if (fs.existsSync(bunCache)) {
+    const dirs = fs.readdirSync(bunCache).filter((d) => d.startsWith('playwright-core@')).sort().reverse();
+    if (dirs.length) return require(path.join(bunCache, dirs[0]));
+  }
+  throw new Error('Could not find playwright-core or playwright; set PLAYWRIGHT_PATH.');
+}
+
+function resolveChrome() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  for (const p of ['/opt/google/chrome/chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']) {
+    if (fs.existsSync(p)) return p;
+  }
+  const msCache = path.join(os.homedir(), '.cache/ms-playwright');
+  if (fs.existsSync(msCache)) {
+    const dirs = fs.readdirSync(msCache).filter((d) => d.startsWith('chromium-')).sort().reverse();
+    for (const d of dirs) {
+      const bin = path.join(msCache, d, 'chrome-linux/chrome');
+      if (fs.existsSync(bin)) return bin;
+    }
+  }
+  return undefined;
+}
+
+const { chromium } = resolvePlaywright();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../..');
@@ -26,7 +59,7 @@ const JER_B64 = fs.readFileSync(path.join(FONTS_DIR, 'jersey10-latin.woff2')).to
 const W = 1920;
 const H = 1080;
 const FPS = 30;
-const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
+const CHROME = resolveChrome();
 const BASE_URL = process.env.CLIENT_URL || 'http://localhost:4173';
 
 fs.mkdirSync(PLATES, { recursive: true });
