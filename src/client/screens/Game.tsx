@@ -8,7 +8,6 @@ import { TownControls } from '../game/TownControls';
 import { previewBeat, resultScenario } from '../mockStates';
 import { Brand } from '../game/Brand';
 import { HowToPlay } from '../game/HowToPlay';
-import mark from '../game/lantern.svg';
 import { detent, saved, navigateTo, pageTurn } from '../game/harborAudio';
 import { flushSync } from 'react-dom';
 import './game.css';
@@ -21,7 +20,6 @@ export function Game() {
   const [sent, setSent] = useState<CommitResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
-  const [hung, setHung] = useState<{ at: number; key: number } | null>(null);
   const help = useRef<HTMLDialogElement>(null);
   const firstVisit = !!data && data.stats.played === 0 && data.myThreshold === null;
   useEffect(() => {
@@ -69,8 +67,6 @@ export function Game() {
       const res = await api.commit(today.day, value);
       saved();
       navigator.vibrate?.([18, 40, 28]);
-      setHung({ at: value, key: Date.now() });
-      setNote('Lantern hung. You can move it until Reset.');
       setSent(res);
       setData({ ...data!, myThreshold: value, commitments: res.commitments, stats: res.stats });
       setView('today');
@@ -153,12 +149,6 @@ export function Game() {
               onPick={busy ? undefined : choose}
             />
             <StageTitle label="Today's goal" goal={today} />
-            {hung && (
-              <strong key={hung.key} className="tp-hung" aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setHung(null)}>
-                <img src={mark} alt="" />
-                Lantern hung · {hung.at}%
-              </strong>
-            )}
           </div>
           <div className="tp-scene-strip">
             <span>
@@ -234,7 +224,7 @@ export function Game() {
                 Keep {myThreshold}%
               </button>
             )}
-            <button className="tp-primary tp-commit" disabled={busy || value === myThreshold} onClick={commit}>
+            <button className="tp-primary tp-commit" aria-busy={busy} disabled={busy || value === myThreshold} onClick={commit}>
               {busy
                 ? 'Sending…'
                 : value === myThreshold
@@ -255,7 +245,7 @@ export function Game() {
         </span>
         {shareDay !== null && (
           <button className="tp-text-button" disabled={busy} onClick={share}>
-            {history ? 'Post result comment' : 'Post commitment comment'}
+            {history ? 'Share result' : 'Share my call'}
           </button>
         )}
       </footer>

@@ -806,24 +806,26 @@ body {
   .tp-reset { display: block; margin-left: auto; font-size: 11px; color: var(--tp-muted, #bdd0d3); white-space: nowrap; }
 }
 
-/* Baloo 2 carries body copy and every digit; Pixelify stays on headings for the pixel voice. */
+/* Jersey 10 carries body copy and every digit; Pixelify stays on headings. */
+/* Jersey 10 draws compact pixels, so it is scaled up to sit beside Pixelify. */
 @font-face {
-  font-family: 'Baloo 2';
-  src: url('./fonts/baloo2-latin.woff2') format('woff2');
-  font-weight: 400 800;
+  font-family: 'Jersey 10';
+  src: url('./fonts/jersey10-latin.woff2') format('woff2');
   font-display: swap;
+  size-adjust: 125%;
 }
 @font-face {
   font-family: 'Lantern Digits';
-  src: url('./fonts/baloo2-latin.woff2') format('woff2');
-  font-weight: 400 800;
-  unicode-range: U+0030-0039, U+0025;
+  src: url('./fonts/jersey10-latin.woff2') format('woff2');
+  size-adjust: 125%;
+  unicode-range: U+0030-0039, U+0025, U+002B;
 }
 :root {
-  --body: 'Baloo 2', system-ui, sans-serif;
-  --mono: 'Baloo 2', system-ui, sans-serif;
-  --baloo-license: url('./fonts/baloo2-OFL.txt');
+  --body: 'Jersey 10', 'Pixelify Sans', monospace;
+  --mono: 'Jersey 10', 'Pixelify Sans', monospace;
+  --jersey-license: url('./fonts/jersey10-OFL.txt');
 }
+.tp-game, .tp-splash, .tp-help { font-synthesis: none; }
 .tp-day,
 .tp-foot,
 .tp-ends,
@@ -867,52 +869,14 @@ body {
 
 /* Commit has weight: the button sinks, then the lantern stamps onto the harbor. */
 .tp-game .tp-commit:active:enabled { transform: translateY(3px); box-shadow: inset 0 -1px #c97b40; }
-.tp-hung {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 42%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: #ffc063;
-  color: #282535;
-  font: 700 clamp(18px, 2.4vw, 28px) / 1 var(--display);
-  text-shadow: none;
-  box-shadow: 0 4px #9c572f, 0 0 0 4px #fff0c2, 0 0 60px 20px #ffc06388;
-  pointer-events: none;
-  white-space: nowrap;
-  translate: -50% -50%;
-  animation: hung 1.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.tp-hung img { width: 26px; image-rendering: pixelated; }
-@keyframes hung {
-  0% { scale: 2.2; opacity: 0; rotate: -8deg; }
-  14% { scale: 0.92; opacity: 1; rotate: 2deg; }
-  22% { scale: 1; rotate: 0deg; }
-  80% { opacity: 1; translate: -50% -50%; }
-  100% { opacity: 0; translate: -50% -90%; }
-}
-.tp-game:has(.tp-hung) { animation: thud 0.28s steps(3) 0.2s; }
-@keyframes thud { 33% { translate: 0 3px; } 66% { translate: 0 -1px; } }
+
 .tp-keep { min-height: 0 !important; padding: 0; font-size: 13px; color: var(--quiet); text-decoration: underline; }
 
 /* Last night's title card arrives, then wears its verdict. */
 .coast-replay .tp-scene-title { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   .coast-replay .tp-scene-title { animation: card-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-  .coast-replay .tp-scene-title::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(100deg, transparent 40%, #fff7d855 50%, transparent 60%) -100% 0 / 200% 100% no-repeat;
-    animation: sheen 2.4s steps(12) 0.6s infinite;
-    pointer-events: none;
-  }
-  .title-ribbon { animation: ribbon 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
-  @keyframes card-in { from { translate: 0 -14px; opacity: 0; } }
-  @keyframes sheen { to { background-position: 100% 0; } }
+
   @keyframes ribbon { from { scale: 2.4; rotate: -12deg; opacity: 0; } }
 }
 .title-ribbon {
@@ -982,21 +946,7 @@ body {
   .harbor-you { transition: left 0.14s steps(3), top 0.14s steps(3); }
 
   /* Result landing: bloom or frost washes the harbor, the stamp slams, the ledger follows. */
-  .coast-replay[data-final='true']::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    animation: bloom 2.2s steps(10) both;
-    background: radial-gradient(circle at 70% 40%, #ffd07899, #ffb34a33 38%, transparent 70%);
-  }
-  .coast-replay[data-final='true'][data-tipped='false']::after {
-    animation: frost 2.4s steps(8) both;
-    background: linear-gradient(180deg, #5a8fbf2e, #0b1d3366 70%);
-  }
-  @keyframes bloom { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0.25; } }
-  @keyframes frost { from { opacity: 0; } to { opacity: 1; } }
+
   .coast-outcome[data-finished='true'] .coast-stamp { animation: slam 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: left center; }
   @keyframes slam { 0% { scale: 1.9; opacity: 0; filter: blur(3px); } 60% { scale: 0.96; opacity: 1; filter: none; } }
   .coast-outcome[data-finished='true'] .archive-waves i { animation: rise 0.3s steps(3) both; transform-origin: bottom; }
@@ -1006,7 +956,6 @@ body {
   @keyframes settle { from { translate: 0 10px; opacity: 0; } }
   .coast-personal strong[data-done='true'] { animation: chime 0.3s steps(3); }
   @keyframes chime { 50% { scale: 1.18; color: #fff6d0; } }
-  .tp-game:has(.coast-replay[data-final='true'][data-tipped='true']) { animation: thud 0.3s steps(3) 0.05s; }
 
   ::view-transition-old(root) { animation: 160ms ease-in both vt-out; }
   ::view-transition-new(root) { animation: 240ms cubic-bezier(0.16, 1, 0.3, 1) both vt-in; }
@@ -1014,7 +963,6 @@ body {
   @keyframes vt-in { from { opacity: 0; } }
 
   .tp-help[open] { animation: unfold 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .tp-help[open]::backdrop { animation: frost 0.25s ease-out both; }
   @keyframes unfold { from { translate: 0 18px; opacity: 0; clip-path: inset(0 0 60% 0); } to { clip-path: inset(0); } }
   .tp-help li { animation: settle 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .tp-help li:nth-child(2) { animation-delay: 60ms; }
@@ -1051,4 +999,22 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .tp-splash .tp-primary { animation: beckon 2.8s steps(4) 1.2s infinite; }
   @keyframes beckon { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -2px; } 90% { translate: 0 0; } }
+}
+
+/* Type sits flat on the harbor: no drop shadows on text. */
+.tp-game, .tp-game *, .tp-splash, .tp-splash *, .tp-status { text-shadow: none !important; }
+
+/* Committed state reads as a lit lantern, not a greyed-out button; nothing shifts when it appears. */
+.tp-game .tp-commit:disabled:not([aria-busy='true']) {
+  background: #173247;
+  color: #ffd078;
+  box-shadow: inset 0 0 0 2px #ffd078, inset 0 -4px #0d2132;
+}
+.tp-game .tp-keep { justify-self: start; align-self: start; }
+.tp-game .tp-foot { flex-wrap: nowrap; }
+.tp-game .tp-foot .tp-text-button { margin-left: auto; white-space: nowrap; }
+@media (max-width: 600px) {
+  .tp-game .tp-order .tp-commit { grid-column: 2; grid-row: 1 / span 2; }
+  .tp-game .tp-order .tp-explain { grid-column: 1; }
+  .tp-game .tp-order .tp-keep { grid-column: 1; }
 }

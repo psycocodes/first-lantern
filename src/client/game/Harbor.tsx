@@ -205,7 +205,7 @@ export function Harbor({
   return (
     <>
       <div className="harbor-aim" ref={aimArea} aria-hidden="true" />
-      {kind === 'preview' && threshold !== undefined && (
+      {(kind === 'preview' || kind === 'forecast') && threshold !== undefined && (
         <span className="harbor-you" ref={marker} aria-hidden="true">
           You · {threshold}%
         </span>
