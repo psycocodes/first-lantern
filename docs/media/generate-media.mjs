@@ -553,14 +553,15 @@ html, body {
   background: linear-gradient(180deg, rgba(7,20,38,0.48) 0%, transparent 34%);
 }
 .brand {
-  position: absolute; top: 56px; left: 72px;
-  display: inline-flex; align-items: center; gap: 20px;
+  position: absolute; top: 48px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 24px;
   color: #fff1b7;
-  font: 700 104px/1 'Pixelify Sans', monospace;
+  font: 700 138px/1 'Pixelify Sans', monospace;
   letter-spacing: -0.03em;
-  text-shadow: 0 5px #9c572f, 5px 9px #162238;
+  text-shadow: 0 6px #9c572f, 6px 11px #162238;
 }
-.logo { width: 92px; height: 92px; }
+.logo { width: 120px; height: 120px; }
 .logo svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
 </style>
 </head>
