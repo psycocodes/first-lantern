@@ -1,0 +1,23 @@
+[Script Info]
+Title: First Lantern Demo (Rebuilt)
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Nimbus Sans,38,&H00FFF6E5,&H000000FF,&H7A091322,&H7A091322,0,0,0,0,100,100,0,0,4,11,0,2,260,260,26,1
+Style: R4Safe,Nimbus Sans,38,&H00FFF6E5,&H000000FF,&H7A091322,&H7A091322,0,0,0,0,100,100,0,0,4,11,0,2,720,160,28,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.40,0:00:04.25,Default,,0,0,0,,One lantern can light a whole town.\NWould you go first?
+Dialogue: 0,0:00:05.50,0:00:08.35,Default,,0,0,0,,First Lantern: a daily game inside a Reddit post.
+Dialogue: 0,0:00:13.60,0:00:17.65,Default,,0,0,0,,One Goal a day. You choose how many\Nothers must join before you do.
+Dialogue: 0,0:00:21.45,0:00:23.45,Default,,0,0,0,,Commit and see your Forecast.
+Dialogue: 0,0:00:27.00,0:00:29.50,Default,,0,0,0,,At Reset, the whole crowd resolves.
+Dialogue: 0,0:00:30.25,0:00:34.15,R4Safe,,0,0,0,,The brave light first.\NEach wave pulls in the next.
+Dialogue: 0,0:00:37.90,0:00:42.10,R4Safe,,0,0,0,,It tips, or it fizzles.\NTip it and you shall score.
+Dialogue: 0,0:00:46.60,0:00:50.40,Default,,0,0,0,,New Goal tomorrow, on r/FirstLantern.

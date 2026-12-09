@@ -1,0 +1,60 @@
+{
+  "source": "http://localhost:4173/game.html?mock&state=replay (night sky, 1280x720@1.5x)",
+  "durationSec": 16.2,
+  "waves": [
+    {
+      "step": 2,
+      "personal": false,
+      "tSec": 1.278
+    },
+    {
+      "step": 3,
+      "personal": false,
+      "tSec": 1.825
+    },
+    {
+      "step": 4,
+      "personal": false,
+      "tSec": 2.331
+    },
+    {
+      "step": 5,
+      "personal": false,
+      "tSec": 2.8
+    },
+    {
+      "step": 6,
+      "personal": false,
+      "tSec": 3.9
+    },
+    {
+      "step": 7,
+      "personal": false,
+      "tSec": 4.318
+    },
+    {
+      "step": 8,
+      "personal": false,
+      "tSec": 4.724
+    },
+    {
+      "step": 9,
+      "personal": false,
+      "tSec": 5.117
+    },
+    {
+      "step": 10,
+      "personal": false,
+      "tSec": 5.464
+    },
+    {
+      "step": 11,
+      "personal": false,
+      "tSec": 5.785
+    }
+  ],
+  "tHoldSec": 3.232,
+  "tTippedSec": 6.101,
+  "tScoreOpenSec": 7.114,
+  "tScoreDoneSec": 8.39
+}
