@@ -200,13 +200,41 @@ function strike(
     oscillator.stop(at + tail + 0.015);
   });
 }
+// Major pentatonic ladder from G4: each 10% detent is the next rung up, at one fixed loudness.
+const ladder = [392, 440, 493.88, 587.33, 659.25, 783.99, 880, 987.77, 1174.66, 1318.51, 1567.98];
 export function detent(value = 50) {
   const now = performance.now();
   if (now - lastDetent < 35) return;
   lastDetent = now;
   const step = Math.max(0, Math.min(10, Math.round(value / 10)));
-  strike(scale[step]!, 0, 0.09, 0.115, 'wood');
-  if (step === 0 || step === 10) strike(scale[step]! * 1.5, 0.018, 0.15, 0.04, 'glass');
+  pluck(ladder[step]!, 0, 0.09);
+  if (step === 0 || step === 10) pluck(ladder[step]! * 2, 0.03, 0.025);
+}
+// Short bright-but-soft pluck: fundamental plus a quieter octave, ~8ms attack, ~180ms tail.
+function pluck(hz: number, delay: number, level: number) {
+  if (!enabled || !ctx || !master || ctx.state !== 'running' || document.hidden) return;
+  const c = ctx,
+    at = c.currentTime + delay;
+  [1, 2].forEach((ratio, i) => {
+    const oscillator = c.createOscillator(),
+      envelope = c.createGain(),
+      tail = 0.18 / (1 + i);
+    oscillator.type = i === 0 ? 'triangle' : 'sine';
+    oscillator.frequency.setValueAtTime(hz * ratio, at);
+    envelope.gain.setValueAtTime(0.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(level / (1 + i * 2.5), at + 0.008);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, at + tail);
+    oscillator.connect(envelope);
+    envelope.connect(master!);
+    voices.set(oscillator, 'control');
+    oscillator.onended = () => {
+      voices.delete(oscillator);
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(at);
+    oscillator.stop(at + tail + 0.015);
+  });
 }
 export function navigateTo(history: boolean) {
   strike(history ? 587.33 : 392, 0, 0.12, 0.075, 'wood');

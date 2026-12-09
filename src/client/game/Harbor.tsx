@@ -112,7 +112,12 @@ export function Harbor({
       if (pin && s.threshold !== undefined) {
         // The buoy flag stands about 30 board pixels above the waterline at y 314.
         pin.style.left = `${((signalX(f, s.threshold) - f.x) / f.w) * 100}%`;
-        pin.style.top = `${((282 - f.y) / f.h) * 100}%`;
+        const box = pin.offsetParent;
+        const strip = pin.closest('.tp-scene')?.querySelector('.tp-scene-strip span');
+        let top = ((282 - f.y) / f.h) * (box?.clientHeight ?? 0);
+        // Short screens crop the harbor so the buoy sits under the strip text; keep the pin's arrow above it.
+        if (box && strip) top = Math.min(top, strip.getBoundingClientRect().top - box.getBoundingClientRect().top - 10);
+        pin.style.top = `${top}px`;
       }
       drawCost = drawCost * 0.75 + (performance.now() - now) * 0.25;
       if (!held && !motion.matches)

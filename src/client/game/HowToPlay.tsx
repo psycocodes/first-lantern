@@ -5,7 +5,7 @@ export const HowToPlay = forwardRef<HTMLDialogElement>(function HowToPlay(_, ref
     <dialog ref={ref} className="tp-help" aria-labelledby="help-title" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
       <form method="dialog">
         <p className="tp-label">Harbor almanac</p>
-        <h2 id="help-title">How to light the harbor</h2>
+        <h2 id="help-title" tabIndex={-1}>How to light the harbor</h2>
         <ol>
           <li>
             <b>One goal a day.</b> The whole town decides together whether it happens.
@@ -31,7 +31,7 @@ export const HowToPlay = forwardRef<HTMLDialogElement>(function HowToPlay(_, ref
             <tr><th scope="row">Your lantern tipped it</th><td>+15</td></tr>
           </tbody>
         </table>
-        <button className="tp-primary" autoFocus>
+        <button className="tp-primary">
           Got it, to the harbor
         </button>
       </form>

@@ -931,9 +931,11 @@ body {
 .tp-help td { text-align: right; color: #ffd078; border-bottom: 1px dashed #36546b; }
 .tp-help .tp-primary { width: 100%; }
 @media (max-width: 600px) {
-  .tp-game .tp-mast { grid-template-columns: 1fr auto auto; }
+  /* Sky, sound and help keys share row one; the day line drops under the brand. */
+  .tp-game .tp-mast { grid-template-columns: 1fr auto auto; column-gap: 8px; }
+  .tp-game .tp-mast .town-tools { grid-row: 1; grid-column: 2; }
   .tp-game .tp-mast .tp-help-button { grid-row: 1; grid-column: 3; }
-  .tp-game .tp-mast .tp-day { grid-column: 2; grid-row: 1; align-self: center; }
+  .tp-game .tp-mast .tp-day { grid-column: 1 / -1; grid-row: 2; }
   .title-ribbon { font-size: 11px; top: 0; padding: 2px 6px; box-shadow: 0 0 0 2px #3a2410; }
   [data-result='fizzled'] .title-ribbon { box-shadow: 0 0 0 2px #15304a; }
   .tp-game .town-tools button, .tp-game .town-light select { min-height: 32px; }
@@ -1023,19 +1025,32 @@ body {
 /* Town controls: pixel icon buttons and the sky menu. */
 .town-tools { gap: 4px; }
 .tp-game .town-tools { gap: 4px; }
-.town-tools .town-icon {
+/* Same cream key as the "?" help button: 32px face, ::before pads the hit area to 40px. */
+.tp-mast .town-tools { column-gap: inherit; align-items: center; }
+.tp-help h2:focus { outline: none; }
+.town-tools .town-icon,
+.tp-game .town-tools .town-icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
-  color: var(--cream);
+  border: 0;
+  background: #fff0c2;
+  color: #2a2433;
+  box-shadow: 0 3px #9c572f;
   cursor: pointer;
+  position: relative;
 }
-.town-tools .town-icon[aria-pressed='false'] { color: #9fb3c2; }
+.town-tools .town-icon::before { content: ''; position: absolute; inset: -4px; }
+.town-tools .town-icon svg { width: 20px; height: 20px; }
+.town-tools .town-icon[aria-pressed='false'] { color: #7a6f80; }
 .town-tools .town-icon:hover,
-.town-tools .town-icon[aria-expanded='true'] { color: var(--accent); }
+.town-tools .town-icon[aria-expanded='true'] { background: #ffe39a; color: #2a2433; }
+@media (prefers-reduced-motion: no-preference) {
+  .town-tools .town-icon:active { translate: 0 2px; box-shadow: 0 1px #9c572f; }
+}
 .sky-menu { position: relative; }
 .sky-menu [role='listbox'] {
   position: absolute;

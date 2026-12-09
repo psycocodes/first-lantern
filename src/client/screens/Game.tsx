@@ -21,9 +21,15 @@ export function Game() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const help = useRef<HTMLDialogElement>(null);
+  // Focus the title, not the button at the end, so the almanac opens at its top on phones.
+  const openHelp = () => {
+    help.current?.showModal();
+    help.current?.querySelector('h2')?.focus();
+    help.current?.scrollTo(0, 0);
+  };
   const firstVisit = !!data && data.stats.played === 0 && data.myThreshold === null;
   useEffect(() => {
-    if (firstVisit) help.current?.showModal();
+    if (firstVisit) openHelp();
   }, [firstVisit]);
   const countdown = useCountdown(data?.resetAtISO);
   if (error || !data)
@@ -117,7 +123,7 @@ export function Game() {
         <TownControls />
         <button type="button" className="tp-help-button" aria-label="How to play" onClick={() => {
             pageTurn();
-            help.current?.showModal();
+            openHelp();
           }}>
           ?
         </button>
