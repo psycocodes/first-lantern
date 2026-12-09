@@ -553,7 +553,7 @@ html, body {
   background: linear-gradient(180deg, rgba(7,20,38,0.48) 0%, transparent 34%);
 }
 .brand {
-  position: absolute; top: 48px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
   white-space: nowrap;
   display: inline-flex; align-items: center; gap: 24px;
   color: #fff1b7;
