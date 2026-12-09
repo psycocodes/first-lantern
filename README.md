@@ -10,7 +10,7 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 
 ## Cascade
 
-[!(docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
+[![Watch the five-second Cascade animation](docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
 
 ## How to play
 
