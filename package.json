@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "first-lantern",
+  "name": "firstlantern",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -29,5 +29,6 @@
     "@vitejs/plugin-react": "6.3.1",
     "typescript": "6.0.3",
     "vite": "8.4.2"
-  }
+  },
+  "license": "BSD-3-Clause"
 }
