@@ -10,7 +10,7 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 
 ## Cascade & result reveal
 
-[![Five-second Cascade replay from Wave 1 through the held tipping-point beat to the Tipped and Pivotal +25 pts result reveal](docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
+[!(docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
 
 ## How to play
 
