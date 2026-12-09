@@ -7,7 +7,7 @@ const browser = await chromium.launch(process.env.CHROME ? { executablePath: pro
 const page = await browser.newPage({ reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference' });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && !m.text().includes('favicon') && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !m.location().url.endsWith('/favicon.ico') && errors.push(m.text()));
 let failed = 0;
 const ok = (cond, msg) => {
   if (!cond) failed++;
@@ -18,6 +18,24 @@ const overflow = () =>
     () => document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1
   );
 const wait = (ms) => page.waitForTimeout(ms);
+// Check the arrival frames too: the 190% result stamp used to widen the page
+// briefly, even though a screenshot taken after it settled looked correct.
+async function resultStaysInViewport(tag) {
+  const frames = await page.evaluate(() => {
+    const animations = document.getAnimations();
+    animations.forEach((a) => a.pause());
+    const frames = [0, 40, 100, 250, 420].map((ms) => {
+      animations.forEach((a) => { a.currentTime = ms; });
+      window.scrollTo(1000, 0);
+      return { ms, width: document.documentElement.scrollWidth, viewport: innerWidth, x: scrollX };
+    });
+    animations.forEach((a) => a.finish());
+    window.scrollTo(0, 0);
+    return frames;
+  });
+  ok(frames.every((f) => f.width <= f.viewport + 1 && f.x === 0),
+    `${tag} result cannot pan sideways during arrival: ${JSON.stringify(frames)}`);
+}
 
 for (const [w, h] of [[390, 780], [1280, 760], [360, 640]]) {
   const tag = `${w}x${h}`;
@@ -79,6 +97,14 @@ for (const [w, h] of [[390, 780], [1280, 760], [360, 640]]) {
   await wait(3800);
   ok(!!(await page.$('.coast-stamp')), `${tag} tap skips the replay to the verdict`);
   ok(!(await overflow()), `${tag} no overflow on the result`);
+  await resultStaysInViewport(tag);
+  await page.click('[aria-haspopup]');
+  const menuFits = await page.$eval('[role=listbox]', (el) => {
+    const r = el.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth;
+  });
+  ok(menuFits && !(await overflow()), `${tag} sky menu fits inside the result screen`);
+  await page.keyboard.press('Escape');
   await page.screenshot({ path: `.playwright-mcp/e2e-result-${tag}.png` });
   await page.click('text=Replay Cascade');
   await wait(600);
@@ -88,7 +114,7 @@ for (const [w, h] of [[390, 780], [1280, 760], [360, 640]]) {
   ok(await page.isVisible('#threshold'), `${tag} returns to today's call`);
 }
 
-await page.setViewportSize({ width: 390, height: 780 });
+await page.setViewportSize({ width: 320, height: 568 });
 for (const s of ['pivotal', 'joined', 'holdout-tip', 'fizzle-joined', 'fizzle-held']) {
   await page.goto(`${base}/game.html?mock&state=${s}`);
   await wait(800);
@@ -96,8 +122,10 @@ for (const s of ['pivotal', 'joined', 'holdout-tip', 'fizzle-joined', 'fizzle-he
   await wait(4200);
   const text = (await page.textContent('.coast-outcome')).replace(/\s+/g, ' ');
   ok(/pts/.test(text) && !(await overflow()), `${s}: ${text.slice(0, 100)}`);
+  await resultStaysInViewport(s);
   await page.screenshot({ path: `.playwright-mcp/e2e-${s}.png` });
 }
+await page.setViewportSize({ width: 390, height: 780 });
 for (const s of ['no-history', 'loading', 'error', 'save-error', 'forecast-fizzle', 'reset-soon', 'replay', 'hold']) {
   await page.goto(`${base}/game.html?mock&state=${s}`);
   await wait(900);
