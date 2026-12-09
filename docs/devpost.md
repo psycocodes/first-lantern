@@ -1,8 +1,8 @@
 # First Lantern: Devpost submission
 
-- App listing: <APP_LISTING_URL>
-- Subreddit: <SUBREDDIT_URL>
-- Demo post: <DEMO_POST_URL>
+- App listing: https://developers.reddit.com/apps/firstlantern
+- Subreddit: https://www.reddit.com/r/FirstLantern/
+- Demo post: https://www.reddit.com/r/FirstLantern/comments/1ygcb1a/
 
 **Tagline:** Pick how many others must join before you do. Brave picks start avalanches.
 
