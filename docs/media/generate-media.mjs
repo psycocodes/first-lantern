@@ -498,6 +498,89 @@ html, body {
 }
 
 /**
+ * 2b) Generates docs/media/first-lantern-cover.png (1920x1080 16:9) from the live sunset Harbor
+ *     canvas + current pixel-lantern E wordmark (clean cover with no HUD).
+ */
+async function generateCover(browser, baseUrl) {
+  console.log('Rendering cover image (1920x1080)...');
+  const W = 1920;
+  const H = 1080;
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem('lantern-coast-light', 'sunset'));
+  await page.goto(`${baseUrl}/game.html?mock&state=pivotal`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('canvas.tp-harbor');
+  await page.addStyleTag({
+    content: `
+      header, nav, .tp-scene-title, .coast-tide, .coast-outcome,
+      .tp-foot, .tp-note, .return-today, .tp-primary, .coast-yours,
+      .coast-vignette, dialog, .tp-help, .tp-game::before { display: none !important; }
+      .tp-game { padding: 0 !important; margin: 0 !important; }
+    `,
+  });
+  await page.waitForTimeout(800);
+  const harborDataUrl = await page.evaluate(() => {
+    const cv = document.querySelector('canvas.tp-harbor');
+    return cv.toDataURL('image/png');
+  });
+  await ctx.close();
+
+  const cPage = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  await cPage.setContent(`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url(data:font/woff2;base64,${PIX_B64}) format('woff2');
+  font-weight: 400 700;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; width: ${W}px; height: ${H}px; overflow: hidden;
+  background: #0e2435; font-family: 'Pixelify Sans', monospace;
+}
+.bg {
+  position: absolute;
+  left: -8px; top: 0;
+  width: ${W + 12}px; height: ${H}px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(7,20,38,0.48) 0%, transparent 34%);
+}
+.brand {
+  position: absolute; top: 56px; left: 72px;
+  display: inline-flex; align-items: center; gap: 20px;
+  color: #fff1b7;
+  font: 700 104px/1 'Pixelify Sans', monospace;
+  letter-spacing: -0.03em;
+  text-shadow: 0 5px #9c572f, 5px 9px #162238;
+}
+.logo { width: 92px; height: 92px; }
+.logo svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+</style>
+</head>
+<body>
+  <img class="bg" src="${harborDataUrl}" alt="">
+  <div class="scrim"></div>
+  <div class="brand">
+    <div class="logo">${LANTERN_SVG}</div>
+    <span>First Lantern</span>
+  </div>
+</body>
+</html>`, { waitUntil: 'load' });
+  await cPage.evaluate(() => document.fonts.ready);
+  const coverPath = path.join(HERE, 'first-lantern-cover.png');
+  await cPage.screenshot({ path: coverPath });
+  await cPage.close();
+  console.log('  wrote', coverPath);
+}
+
+/**
  * 3) Captures clean current-UI gallery screenshots into docs/media/gallery/.
  */
 async function generateGallery(browser, baseUrl) {
@@ -564,9 +647,14 @@ async function main() {
     args: ['--no-sandbox', '--headless=new', '--disable-gpu-sandbox'],
   });
   try {
-    await generateResultClip(browser, baseUrl);
-    await generateBanner(browser, baseUrl);
-    await generateGallery(browser, baseUrl);
+    if (process.argv.includes('--cover-only')) {
+      await generateCover(browser, baseUrl);
+    } else {
+      await generateResultClip(browser, baseUrl);
+      await generateBanner(browser, baseUrl);
+      await generateCover(browser, baseUrl);
+      await generateGallery(browser, baseUrl);
+    }
     console.log('All media assets generated.');
   } finally {
     await browser.close();
