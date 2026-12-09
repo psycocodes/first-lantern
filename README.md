@@ -12,8 +12,6 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 
 [![Five-second Cascade replay from Wave 1 through the held tipping-point beat to the Tipped and Pivotal +25 pts result reveal](docs/media/result-animation-5s.webp)](docs/media/result-animation-5s.mp4)
 
-> **5-second clip (local `?mock&state=replay` preview):** Waves ignite across the harbor, pause on the held beat at the tipping mark, then land on **Tipped! You tipped it** and the row-by-row score card (`+10` Joiner, `+15` Pivotal bonus, `Total +25 pts`). Watch or download the full 1080p MP4: [docs/media/result-animation-5s.mp4](docs/media/result-animation-5s.mp4).
-
 ## How to play
 
 1. **Read today's Goal.** There is one per day, for example "Light the lanterns on the hill".
@@ -23,15 +21,9 @@ A daily crowd game for Reddit, built on Devvit Web for Reddit's Game of the Day 
 
 ## Screenshots
 
-*Captured from the client's local `?mock` preview states (`splash.html?mock` and `game.html?mock&state=...`); see the [r/FirstLantern demo post](https://www.reddit.com/r/FirstLantern/comments/1ygcb1a/) for the live Reddit post.*
-
-| Inline splash (`?mock`) | Threshold choice (`?mock&state=choose`) |
+| First Lantern | Watch the Cascade |
 |---|---|
-| ![First Lantern inline splash showing today's goal, sunset harbor, and yesterday's Tipped summary](docs/media/gallery/01-splash.png) | ![Setting a 40% Threshold on the harbor slider before committing](docs/media/gallery/02-choose-threshold.png) |
-
-| Cascade & result — desktop (`?mock&state=pivotal`) | Cascade & result — mobile (`390×780`, `?mock&state=pivotal`) |
-|---|---|
-| ![Desktop Tipped and Pivotal +25 pts result reveal with lit harbor and lighthouse beam](docs/media/gallery/03-cascade-result-desktop.png) | ![Responsive mobile view of the Tipped and Pivotal +25 pts result screen](docs/media/gallery/04-cascade-result-mobile.png) |
+| ![First Lantern inline splash showing today's goal, sunset harbor, and yesterday's Tipped summary](docs/media/gallery/01-splash.png) | ![The landscape Cascade replay with the harbor, lighthouse beam, and Tipped result](docs/media/gallery/03-cascade-result-desktop.png) |
 
 ## What makes it daily and community-driven
 
@@ -72,7 +64,7 @@ npm test          # resolver and game tests
 npm run upload    # devvit upload (do not publish)
 ```
 
-Add `?mock` to the client URL to run the screens with a built-in mock API and no Devvit server. Regenerate README media from a built client with `node docs/media/generate-media.mjs`.
+Regenerate README media from a built client with `node docs/media/generate-media.mjs`.
 
 Moderator menu items: create today's post, seed Cascade history, create a test post, and "Resolve now (test)".
 
