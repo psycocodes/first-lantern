@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CascadeSceneProps, Goal } from '../../shared/types';
+import type { CascadeSceneProps, Goal, MyOutcome, UserStats } from '../../shared/types';
 import { score } from './rendering/choreography';
 import { eventFor } from './rendering/events';
 import { useChimes } from './useChimes';
 import { Harbor } from './Harbor';
-import { coin, skipAhead } from './harborAudio';
+import { coin, heartbeat, skipAhead } from './harborAudio';
 import './cascade.css';
 
 export function goalDate(iso: string) {
@@ -24,7 +24,7 @@ export function StageTitle({ label, goal, result }: { label: string; goal: Goal;
   );
 }
 
-type ReplayProps = CascadeSceneProps & { goal?: Goal; previewBeat?: 'start' | 'wave' | 'hold' | 'final' | undefined };
+type ReplayProps = CascadeSceneProps & { goal?: Goal; stats?: UserStats; previewBeat?: 'start' | 'wave' | 'hold' | 'final' | undefined };
 // Points tick up once the stamp has landed, one coin note per step.
 function CountUp({ to }: { to: number }) {
   const [shown, setShown] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0));
@@ -45,10 +45,54 @@ function CountUp({ to }: { to: number }) {
     </strong>
   );
 }
+const FLAME = ['    #', '   ##', '   ###  #', '  #### ##', '  #######', ' ########', ' ###  ###', ' ##    ##', ' ##    ##', '  ##  ##', '   ####'];
+// Rows fill in after the stamp lands; reduced motion shows the finished card at once.
+function ScoreCard({ mine, tipped, streak }: { mine: MyOutcome; tipped: boolean; streak: number | undefined }) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rows: [string, number][] = [
+    [mine.joined ? `Joined in Wave ${mine.joinStep}` : 'Held out', mine.joined ? (tipped ? 10 : -10) : tipped ? -5 : 5],
+  ];
+  if (mine.pivotal) rows.push(['Pivotal bonus', 15]);
+  const total = rows.length + 2;
+  const [shown, setShown] = useState(reduced ? total : 0);
+  useEffect(() => {
+    if (shown >= total) return;
+    const timer = window.setTimeout(() => {
+      if (shown > 0 && shown <= rows.length) coin(shown + 2);
+      setShown(shown + 1);
+    }, shown === 0 ? 1000 : shown === rows.length + 1 ? 900 : 180);
+    return () => clearTimeout(timer);
+  }, [shown, total, rows.length]);
+  const sign = (n: number) => (n > 0 ? '+' : '') + n;
+  return (
+    <div className="score-card" data-done={shown >= total} data-open={shown > 0}>
+      <ul>
+        {rows.map(([label, pts], i) => (
+          <li key={label} data-in={shown > i}>
+            <span>{label}</span>
+            <b>{sign(pts)}</b>
+          </li>
+        ))}
+      </ul>
+      <div className="score-total" data-in={shown > rows.length}>
+        <span>Total</span>
+        {shown > rows.length ? <CountUp to={mine.delta} /> : <strong>0 pts</strong>}
+        {streak !== undefined && (
+          <small className="score-streak" data-in={shown >= total}>
+            <svg width="12" height="12" viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true" fill="currentColor">
+              {FLAME.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? <rect key={x + '-' + y} x={x} y={y} width="1" height="1" /> : null)))}
+            </svg>
+            {streak}d streak
+          </small>
+        )}
+      </div>
+    </div>
+  );
+}
 export function CascadeScene(props: ReplayProps) {
   return <Replay key={props.resolution.day} {...props} />;
 }
-function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
+function Replay({ resolution, mine, goal, stats, onDone, previewBeat }: ReplayProps) {
   const beats = useMemo(() => score(resolution), [resolution]);
   const [index, setIndex] = useState(() => previewBeat === 'final' ? beats.length - 1 :
     previewBeat === 'hold' ? Math.max(0, beats.findIndex(b => b.kind === 'hold')) :
@@ -92,6 +136,10 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
       remaining.current.ms = Math.max(0, remaining.current.ms - (performance.now() - began));
     };
   }, [beat, final, index, last, paused, hidden, onDone]);
+  const holding = beat.kind === 'hold' && !paused && !hidden && !reduced;
+  useEffect(() => {
+    if (holding) heartbeat();
+  }, [holding, index]);
   const crossed = resolution.tipped && beat.joined >= target && players > 0;
   useChimes(
     beat.kind === 'wave' ? beat.step : null,
@@ -141,6 +189,8 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
           personal={personal}
           paused={paused || reduced || hidden}
         />
+        {beat.kind === 'hold' && !reduced && <i className="coast-vignette" aria-hidden="true" />}
+        {personal && !reduced && <b className="coast-yours" key={index}>Your lantern</b>}
         {goal && <StageTitle label="Last night's goal" goal={goal} result={final ? (resolution.tipped ? 'tipped' : 'fizzled') : null} />}
         <span className="coast-tide" aria-label={`Goal target: ${target} of ${players}`}>
           Tip mark · {target}/{players}
@@ -196,10 +246,7 @@ function Replay({ resolution, mine, goal, onDone, previewBeat }: ReplayProps) {
           </div>
         )}
       </div>
-      {final && mine && <p className="coast-personal">
-        <span>{mine.pivotal ? 'Your lantern tipped the balance.' : mine.joined ? `You joined in Wave ${mine.joinStep}.` : 'You held out.'}</span>
-        <CountUp to={mine.delta} />
-      </p>}
+      {final && mine && <ScoreCard mine={mine} tipped={resolution.tipped} streak={stats?.streak} />}
       <div className="coast-ledger">
         <span>
           {townsfolk} Townsfolk · {players - townsfolk} real{' '}

@@ -1019,3 +1019,135 @@ body {
   .tp-game .tp-order .tp-explain { grid-column: 1; }
   .tp-game .tp-order .tp-keep { grid-column: 1; }
 }
+
+/* Town controls: pixel icon buttons and the sky menu. */
+.town-tools { gap: 4px; }
+.tp-game .town-tools { gap: 4px; }
+.town-tools .town-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--cream);
+  cursor: pointer;
+}
+.town-tools .town-icon[aria-pressed='false'] { color: #9fb3c2; }
+.town-tools .town-icon:hover,
+.town-tools .town-icon[aria-expanded='true'] { color: var(--accent); }
+.sky-menu { position: relative; }
+.sky-menu [role='listbox'] {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #102a40;
+  border: 2px solid #ffd078;
+  box-shadow: 4px 4px 0 #071b2c;
+  outline: none;
+}
+.sky-menu [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--cream);
+  font: 400 17px/1 var(--body);
+  cursor: pointer;
+}
+.sky-menu [role='option'][aria-selected='true'] { color: var(--accent); }
+.sky-menu [role='option'][data-active='true'] { background: #1d4260; }
+.sky-menu [role='listbox']:focus-visible [data-active='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .sky-menu [role='listbox'] { animation: menu-drop 0.16s steps(3) both; }
+  @keyframes menu-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+}
+
+/* Held beat: the dark edge closes in like a heartbeat. Solid pixels, no glow. */
+.coast-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 7px #050e18, inset 0 0 0 12px #050e1899;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coast-vignette { animation: heart 0.65s steps(4) both; }
+  @keyframes heart {
+    0% { box-shadow: inset 0 0 0 0 #050e18, inset 0 0 0 0 #050e1899; }
+    30% { box-shadow: inset 0 0 0 9px #050e18, inset 0 0 0 14px #050e1899; }
+    50% { box-shadow: inset 0 0 0 5px #050e18, inset 0 0 0 9px #050e1899; }
+    75% { box-shadow: inset 0 0 0 11px #050e18, inset 0 0 0 15px #050e1899; }
+    100% { box-shadow: inset 0 0 0 7px #050e18, inset 0 0 0 12px #050e1899; }
+  }
+}
+
+/* Your lantern: a pixel tag pops over the harbor on the player's wave. */
+.coast-yours {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  padding: 3px 8px 2px;
+  background: #fff0c2;
+  color: #2a2433;
+  font: 700 14px/1.1 var(--display);
+  box-shadow: 0 3px #9c572f;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coast-yours { animation: yours 1.1s steps(4) both; }
+  @keyframes yours { 0% { translate: -50% 10px; opacity: 0; } 20%, 80% { translate: -50% 0; opacity: 1; } 100% { translate: -50% -4px; opacity: 0; } }
+}
+
+/* Fizzled: the harbor cools and loses colour in pixel steps. */
+.coast-replay[data-final='true'][data-tipped='false'] .tp-harbor { filter: saturate(0.4) brightness(0.82); }
+@media (prefers-reduced-motion: no-preference) {
+  .coast-replay[data-final='true'][data-tipped='false'] .tp-harbor { animation: chill 1s steps(5) both; }
+  @keyframes chill { from { filter: none; } }
+}
+
+/* Score card: replaces the plain personal line under the stamp. */
+.coast-outcome:has(.score-card) .coast-ledger { display: none; }
+.score-card {
+  display: grid;
+  max-width: 560px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px 12px;
+  background: #102a40;
+  border: 2px solid #ffd078;
+  color: var(--cream);
+  font: 400 17px/1.1 var(--body);
+}
+.score-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.score-card li { display: flex; justify-content: space-between; gap: 12px; }
+.score-card li b { font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
+.score-total { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 0 8px; justify-items: end; padding-left: 14px; border-left: 2px dashed #36546b; }
+.score-total > span { color: #9fb3c2; font-size: 14px; }
+.score-total strong { color: var(--accent); font-size: 22px; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.score-streak { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 5px; color: #ffb36b; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .score-card[data-open='false'] { visibility: hidden; }
+  .score-card[data-open='true'] { animation: card-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes card-up { from { translate: 0 16px; opacity: 0; } }
+  .score-card li, .score-total, .score-streak { transition: opacity 0.12s steps(2); }
+  .score-card li[data-in='false'], .score-total[data-in='false'], .score-streak[data-in='false'] { opacity: 0; }
+  .score-streak[data-in='true'] svg { animation: flame 0.36s steps(3); }
+  @keyframes flame { 50% { scale: 1.5; translate: 0 -2px; } }
+  .tp-game:has(.score-card[data-done='true']) .return-today { animation: nudge 0.5s steps(4) 0.2s; }
+  @keyframes nudge { 25% { translate: 4px 0; } 50% { translate: 0 0; } 75% { translate: 2px 0; } }
+}
+@media (max-width: 600px) {
+  .score-card { font-size: 16px; padding: 5px 10px; gap: 2px 12px; }
+  .score-total { padding-left: 10px; }
+}

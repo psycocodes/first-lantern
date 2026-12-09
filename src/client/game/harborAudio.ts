@@ -318,3 +318,8 @@ export function landing(tipped: boolean) {
     breath(0.1, 0.9, 0.025, 400);
   }
 }
+// Held beat before the verdict: a soft low lub-dub, sine partials only so nothing clicks.
+export function heartbeat() {
+  strike(55, 0, 0.32, 0.13, 'glass', 'replay');
+  strike(49, 0.2, 0.38, 0.1, 'glass', 'replay');
+}

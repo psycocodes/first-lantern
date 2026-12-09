@@ -135,7 +135,7 @@ export function Game() {
         <span className="tp-reset">Reset in {countdown}</span>
       </nav>
       {history ? (
-        <CascadeScene resolution={history.resolution} mine={history.mine} goal={history.goal} previewBeat={previewBeat(mockScenario)} />
+        <CascadeScene resolution={history.resolution} mine={history.mine} goal={history.goal} stats={stats} previewBeat={previewBeat(mockScenario)} />
       ) : (
         <section aria-label="Today’s goal" className="tp-scene">
           <div className="tp-illustration">
