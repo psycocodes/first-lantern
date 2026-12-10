@@ -10,3 +10,6 @@ docs/video/sfx/*.mp3
 
 # Local design-tool cache
 .impeccable/hook.cache.json
+
+CLAUDE.md
+AGENTS.md
